@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SOC Intel Platform v5</title>
+  <meta name="description" content="Security Operations Center Platform — Alert Playbooks, Threat Hunting, IR Playbooks, AI Chat"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#060910;--surface:#0c1120;--surface2:#111827;--surface3:#162032;
+      --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+      --text:#e2e8f0;--text2:#94a3b8;--text3:#475569;
+      --accent:#3b82f6;--accent2:rgba(59,130,246,0.15);--accent3:rgba(59,130,246,0.08);
+    }
+    html,body,#root{height:100%;background:var(--bg);font-family:'Plus Jakarta Sans',sans-serif;color:var(--text)}
+    ::-webkit-scrollbar{width:4px;height:4px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:4px}
+    ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.15)}
+    @keyframes bounce{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-5px);opacity:1}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    .nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 14px;border-radius:8px;cursor:pointer;border:none;background:transparent;color:var(--text3);font-family:inherit;font-size:13px;font-weight:500;transition:all .18s;text-align:left}
+    .nav-btn:hover{background:rgba(255,255,255,0.04);color:var(--text2)}
+    .nav-btn.active{background:var(--accent2);color:var(--accent);border:1px solid rgba(59,130,246,0.2)}
+    .nav-icon{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:14px;background:rgba(255,255,255,0.04);flex-shrink:0}
+    .nav-btn.active .nav-icon{background:rgba(59,130,246,0.15)}
+    .inp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;padding:9px 13px;font-size:13px;outline:none;transition:border-color .18s}
+    .inp:focus{border-color:rgba(59,130,246,0.5);background:var(--surface3)}
+    .inp::placeholder{color:var(--text3)}
+    select.inp option{background:#0c1120}
+    .btn-primary{background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.35);color:#60a5fa;padding:9px 16px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;letter-spacing:.02em;transition:all .18s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+    .btn-primary:hover:not(:disabled){background:rgba(59,130,246,0.25);border-color:rgba(59,130,246,0.5);color:#93c5fd}
+    .btn-primary:disabled{opacity:.35;cursor:not-allowed}
+    .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text3);padding:6px 12px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:12px;transition:all .18s}
+    .btn-ghost:hover{border-color:var(--border2);color:var(--text2);background:rgba(255,255,255,0.04)}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+    .card-sm{padding:12px;border-radius:8px}
+    .code-block{background:#060910;border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:14px 16px;font-size:12px;color:#4ade80;line-height:1.8;overflow-x:auto;white-space:pre;font-family:'JetBrains Mono',monospace}
+    .tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--text3);padding:6px 14px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:500;letter-spacing:.03em;transition:all .15s}
+    .tab:hover{color:var(--text2)}
+    .tab.active{border-bottom-color:var(--accent);color:#60a5fa}
+    .alert-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:8px;cursor:pointer;border:1px solid transparent;transition:all .15s;margin-bottom:3px}
+    .alert-row:hover{background:rgba(255,255,255,0.03);border-color:var(--border)}
+    .alert-row.selected{background:var(--accent3);border-color:rgba(59,130,246,0.25)}
+    .step-item{border:1px solid var(--border);border-radius:8px;margin-bottom:6px;overflow:hidden}
+    .step-header{padding:12px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.015);transition:background .15s}
+    .step-header:hover{background:rgba(255,255,255,0.04)}
+    .step-num{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:rgba(59,130,246,0.1);color:#60a5fa;font-size:11px;font-weight:700;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+    .phase-tab{padding:8px 16px;border-radius:7px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:500;border:1px solid transparent;transition:all .18s;white-space:nowrap}
+    .tag-chip{display:inline-flex;align-items:center;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:5px;padding:2px 8px;font-size:11px;color:var(--text3);margin:2px}
+    .wtask-btn{padding:8px 14px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:500;border:1px solid var(--border);color:var(--text3);background:transparent;transition:all .18s}
+    .wtask-btn:hover{border-color:var(--border2);color:var(--text2);background:rgba(255,255,255,0.03)}
+    .wtask-btn.active{background:var(--accent2);border-color:rgba(59,130,246,0.3);color:#60a5fa}
+    .section-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef, useEffect } = React;
+
+const PROVIDERS = [
+  { id:"claude",  name:"Claude",  company:"Anthropic", icon:"🟠", color:"#f97316", models:["claude-sonnet-4-20250514","claude-opus-4-5","claude-haiku-4-5-20251001"] },
+  { id:"openai",  name:"ChatGPT", company:"OpenAI",    icon:"🟢", color:"#22c55e", models:["gpt-4o","gpt-4o-mini","gpt-4-turbo"] },
+  { id:"gemini",  name:"Gemini",  company:"Google",    icon:"🔵", color:"#3b82f6", models:["gemini-1.5-pro","gemini-1.5-flash","gemini-2.0-flash-exp"] },
+  { id:"grok",    name:"Grok",    company:"xAI",       icon:"⚫", color:"#a78bfa", models:["grok-2-latest","grok-beta"] },
+];
+
+const ALERTS = [
+  {id:"SOC-001",name:"Brute Force – Azure AD",severity:"high",category:"Identity",source:"Azure AD",mitre:"T1110.001",tags:["bruteforce","azuread","mfa"],
+   description:"Multiple failed authentication attempts against Azure AD. Could be brute force (many passwords, 1 account) or password spray (1 password, many accounts). Common BEC precursor — treat seriously.",
+   steps:[
+     {n:1,title:"Classify attack type",detail:"Count failures per account vs per IP. Brute force = many attempts one account. Spray = few attempts many accounts.",cmds:{KQL:"SigninLogs | where ResultType != 0\n| summarize Fails=count(), Accts=dcount(UserPrincipalName)\n  by IPAddress, bin(TimeGenerated,5m)\n| where Fails >= 10 | sort by Fails desc",Splunk:"index=azure ResultType!=0\n| stats dc(user) as accts, count as fails by src_ip, span(_time,5m)\n| where fails>=10 OR accts>=5 | sort -fails"}},
+     {n:2,title:"Threat intel on attacker IP",detail:"Check AbuseIPDB + VirusTotal. Is it Tor, VPN, residential, known botnet?",cmds:{CLI:"curl -G https://api.abuseipdb.com/api/v2/check \\\n  --data-urlencode \"ipAddress=<IP>\" -H \"Key: YOUR_KEY\""}},
+     {n:3,title:"CRITICAL — Successful logins after failures",detail:"Same IP with successful auth = active ATO. Check MFA was challenged AND passed, not bypassed.",cmds:{KQL:"SigninLogs | where IPAddress == \"<attacker_ip>\" | where ResultType == 0\n| project TimeGenerated, UserPrincipalName, Location, MfaDetail"}},
+     {n:4,title:"Post-compromise BEC check",detail:"If login succeeded: inbox rules, OAuth grants, file downloads, privilege changes.",cmds:{KQL:"OfficeActivity | where UserId == \"<user>\"\n| where Operation in (\"New-InboxRule\",\"Set-InboxRule\",\"Add-MailboxPermission\")\n| project TimeGenerated, Operation, Parameters",PowerShell:"Get-InboxRule -Mailbox \"<user>\" |\n  Where {$_.ForwardTo -ne $null}\n  | Select Name, ForwardTo, DeleteMessage"}},
+     {n:5,title:"Containment — revoke → block → reset",detail:"ORDER MATTERS: Revoke sessions BEFORE password reset.",cmds:{PowerShell:"# 1. Revoke all sessions first\nRevoke-AzureADUserAllRefreshToken -ObjectId \"<oid>\"\n# 2. Block attacker IP in Named Locations\n# 3. Force password reset\nSet-MsolUserPassword -UPN \"<user>\" -ForceChangePassword $true"}}
+   ],
+   containment:["Revoke all active sessions FIRST","Block attacker IP in Conditional Access","Force password reset out-of-band","Force MFA re-enrollment","Remove any attacker forwarding rules"],
+   escalate:["Successful login confirmed → L3 immediately","Privileged account targeted → CISO","MFA bypass confirmed → IR team"],
+   fp:["Pen test — verify change calendar","Legacy IMAP/POP3 app with old password"],sla:"Ack 15m | Investigate 1h | Resolve 4h"},
+  {id:"SOC-002",name:"Ransomware – Active Encryption",severity:"critical",category:"Endpoint",source:"CrowdStrike / Sysmon",mitre:"T1486",tags:["ransomware","encryption","critical"],
+   description:"Active ransomware with mass file rename to encrypted extensions and VSS deletion detected. ISOLATE BEFORE INVESTIGATING — every second equals thousands more files encrypted.",
+   steps:[
+     {n:1,title:"🔴 ISOLATE IMMEDIATELY",detail:"Every 60 seconds = thousands more files encrypted. EDR isolation before any investigation.",cmds:{CLI:"# CrowdStrike\nfalcon-cli contain --host <hostname>\n# SentinelOne\nsentinelctl isolation --host <hostname>"}},
+     {n:2,title:"Identify ALL infected hosts",detail:"Map every infected host BEFORE investigating any single one.",cmds:{KQL:"SecurityEvent | where EventID == 4663\n| where ObjectName matches regex @'.*\\.(locked|encrypted|WNCRY|ryk|conti)$'\n| summarize Files=count(), First=min(TimeGenerated) by Computer\n| where Files > 20 | sort by First asc"}},
+     {n:3,title:"Patient zero & initial access vector",detail:"Find earliest infected host. Common vectors: phishing, RDP brute force, VPN exploit.",cmds:{KQL:"SecurityEvent | where EventID == 4663 | where ObjectName endswith \".locked\"\n| summarize First=min(TimeGenerated) by Computer | sort by First asc | take 5"}},
+     {n:4,title:"Verify backup integrity",detail:"VSS shadow copies intact? Immutable offline backups?",cmds:{CLI:"vssadmin list shadows\nvssadmin list shadowstorage"}},
+     {n:5,title:"Forensic preservation",detail:"Memory dump + disk image BEFORE wiping.",cmds:{CLI:"# Memory dump (WinPmem)\nwinpmem_mini_x64.exe output.raw\n# Disk image (FTK Imager)\nftkimager <drive> output --verify"}}
+   ],
+   containment:["🔴 Isolate ALL infected hosts via EDR","🔴 Disable affected accounts","🔴 Block C2 IPs at firewall perimeter","🔴 Alert CISO + Legal — preserve forensics"],
+   escalate:["Confirmed → CISO + C-suite immediately","Spread >3 hosts → IR retainer NOW","PII/PHI encrypted → DPO + Legal"],
+   fp:["Scheduled backup compression","Bulk file migration tool"],sla:"Ack 5m | Isolate 10m | Resolve 2h"},
+  {id:"SOC-003",name:"PowerShell – Encoded / AMSI Bypass",severity:"high",category:"Endpoint",source:"Sysmon / Windows Events",mitre:"T1059.001",tags:["powershell","amsi","encoded","lolbas"],
+   description:"PowerShell with base64 encoding, AMSI bypass, or download cradle detected. Spawned from Office or browser = almost always malicious.",
+   steps:[
+     {n:1,title:"Decode safely — never execute",detail:"Decode in isolated VM only.",cmds:{PowerShell:"[System.Text.Encoding]::Unicode.GetString(\n  [Convert]::FromBase64String('<ENCODED_STRING>'))",KQL:"SecurityEvent | where EventID == 4688 | where NewProcessName endswith \"powershell.exe\"\n| where CommandLine has_any('-enc','-EncodedCommand','IEX','DownloadString','AMSI','bypass')"}},
+     {n:2,title:"Process tree analysis",detail:"Parent = delivery method. winword→PS = macro phishing.",cmds:{KQL:"Event | where Source == \"Microsoft-Windows-Sysmon\" | where EventID == 1\n| where RenderedDescription contains \"powershell.exe\"\n| extend Parent=extract('ParentImage: (.*)',1,RenderedDescription)"}},
+     {n:3,title:"Script Block Logging EventID 4104",detail:"Best source — captures decoded script at runtime.",cmds:{KQL:"Event | where Source == \"Microsoft-Windows-PowerShell\" | where EventID == 4104\n| where RenderedDescription has_any('IEX','AmsiScanBuffer','shellcode','bypass','Mimikatz')"}}
+   ],
+   containment:["Kill PS process via EDR immediately","Isolate host if payload confirmed","Block C2 IP/domain at firewall","Disable account if LSASS access confirmed"],
+   escalate:["Post-exploitation framework detected → L3 + IR","Mimikatz/credential dumping → escalate immediately"],
+   fp:["Signed admin automation with encoded arguments","SCCM/RMM solution using encoded PowerShell"],sla:"Ack 15m | Investigate 45m | Resolve 3h"},
+  {id:"SOC-004",name:"Impossible Travel – ATO",severity:"high",category:"Identity",source:"Okta / Azure AD",mitre:"T1078",tags:["impossible travel","ato","account takeover"],
+   description:"User authenticated from two geographically distant locations within physically impossible time. High-confidence ATO indicator.",
+   steps:[
+     {n:1,title:"Verify travel impossibility",detail:"Calculate time delta vs realistic travel time. Check if corporate VPN explains geo-discrepancy.",cmds:{KQL:"SigninLogs | where UserPrincipalName == \"<user>\" | where ResultType == 0\n| project TimeGenerated, IPAddress, Location, CountryOrRegion, AppDisplayName\n| sort by TimeGenerated asc"}},
+     {n:2,title:"IP context — VPN/Tor check",detail:"Many false positives are corporate VPNs exiting other countries.",cmds:{CLI:"curl -s \"https://ipinfo.io/<IP>/json\""}},
+     {n:3,title:"Post-login BEC indicators",detail:"BEC: 1) Set forwarding rule, 2) Search invoice/payment keywords, 3) Hijack transaction.",cmds:{KQL:"OfficeActivity | where UserId==\"<user>\"\n| where Operation in (\"New-InboxRule\",\"Set-InboxRule\",\"Add-MailboxPermission\")"}}
+   ],
+   containment:["Revoke all sessions immediately","Force password reset out-of-band","Force MFA re-enrollment","Disable account if financial fraud suspected"],
+   escalate:["Financial fraud in progress → L3 + Finance NOW","Privileged account compromised → CISO"],
+   fp:["Corporate VPN with international exit node","User genuinely traveling — confirm by phone"],sla:"Ack 15m | Investigate 30m | Resolve 2h"},
+  {id:"SOC-005",name:"Pass-the-Hash – Lateral Movement",severity:"critical",category:"Endpoint",source:"Windows Security Events",mitre:"T1550.002",tags:["lateral movement","pth","mimikatz"],
+   description:"Stolen NTLM hash being used for authentication without plaintext password. Active breach with credential theft in progress.",
+   steps:[
+     {n:1,title:"Map lateral movement chain",detail:"PTH artifact: EventID 4624 LogonType 3, NTLM auth, WorkstationName≠Computer.",cmds:{KQL:"SecurityEvent | where EventID == 4624 | where LogonType == 3\n| where AuthenticationPackageName == \"NTLM\" | where WorkstationName != Computer\n| summarize HopCount=count(), Targets=make_set(Computer)\n  by IpAddress, SubjectUserName | sort by HopCount desc"}},
+     {n:2,title:"Find credential dump origin",detail:"Find LSASS access (Mimikatz), SAM dump, or DCSync activity.",cmds:{KQL:"Event | where Source == \"Microsoft-Windows-Sysmon\" | where EventID == 10\n| where RenderedDescription contains \"lsass.exe\"\n| where RenderedDescription !contains \"antivirus\""}}
+   ],
+   containment:["Isolate ALL hosts in lateral movement chain","Disable compromised accounts immediately","Reset ALL passwords on affected systems","Rotate KRBTGT twice (10h apart) if Golden Ticket suspected"],
+   escalate:["Domain Admin credential stolen → CISO + IR immediately","Domain Controller accessed → Full IR NOW"],
+   fp:["Legitimate admin PSExec/SCCM from authorized jumpbox","Authorized vulnerability scanner"],sla:"Ack 10m | Investigate 30m | Resolve 2h"},
+  {id:"SOC-006",name:"MFA Fatigue – Push Bombing",severity:"high",category:"Identity",source:"Azure AD / Okta",mitre:"T1621",tags:["mfa","push bombing","fatigue"],
+   description:"Attacker with valid credentials sending repeated MFA push notifications. User may accidentally approve.",
+   steps:[
+     {n:1,title:"Detect push notification flood",detail:"Many MFA challenges in short period against one account.",cmds:{KQL:"SigninLogs | where ResultType == 500121\n| summarize PushCount=count(), Sources=make_set(IPAddress)\n  by UserPrincipalName, bin(TimeGenerated,5m)\n| where PushCount >= 5 | sort by PushCount desc"}},
+     {n:2,title:"Check if push was approved",detail:"Did user accidentally approve?",cmds:{KQL:"SigninLogs | where UserPrincipalName == \"<user>\" | where ResultType == 0\n| where TimeGenerated > \"<flood_start>\""}},
+     {n:3,title:"Contact user by phone immediately",detail:"Call the user now. Do NOT email — inbox may be monitored.",cmds:{CLI:"# CALL USER BY PHONE — never email\n# Script: 'Hi [name], this is SOC. You are under a\n#  credential attack. Do NOT approve any push.'"}}
+   ],
+   containment:["Call user immediately","Block attacker IP in Conditional Access","Force credential reset","Enable number matching MFA"],
+   escalate:["User approved push → ATO response immediately","Multiple users targeted → CISO notification"],
+   fp:["User retrying after legitimate failed push","Shared account with multiple users"],sla:"Ack 10m | Investigate 20m | Resolve 1h"},
+  {id:"SOC-007",name:"DNS Tunneling / C2 over DNS",severity:"high",category:"Network",source:"DNS Logs / Zeek",mitre:"T1071.004",tags:["dns","c2","tunneling","exfiltration"],
+   description:"High-volume DNS queries with abnormally long subdomains or regular beacon intervals. C2 communication or data exfiltration.",
+   steps:[
+     {n:1,title:"Identify anomalous DNS patterns",detail:"Signatures: subdomain >50 chars, high entropy, many unique subdomains same base domain.",cmds:{KQL:"DnsEvents | where TimeGenerated > ago(1h)\n| summarize Queries=dcount(Name), AvgLen=avg(strlen(Name))\n  by ClientIP, tostring(split(Name,'.')[-2])\n| where Queries > 200 OR AvgLen > 50 | sort by Queries desc"}},
+     {n:2,title:"Identify source host and process",detail:"Which internal host? What process?",cmds:{KQL:"Event | where Source==\"Microsoft-Windows-Sysmon\" | where EventID==22\n| where RenderedDescription contains \"<suspicious_domain>\"\n| extend Process=extract('Image: (.*)',1,RenderedDescription)"}}
+   ],
+   containment:["Block destination domain at DNS firewall","Isolate host if active C2 confirmed","Force all DNS resolution through internal resolver"],
+   escalate:["Active C2 confirmed → L3 + Threat Intel team","Data exfil volume confirmed → IR + Legal"],
+   fp:["CDN providers with many subdomains","Software telemetry and update services"],sla:"Ack 15m | Investigate 1h | Resolve 4h"},
+  {id:"SOC-008",name:"AWS S3 – Public Access Enabled",severity:"medium",category:"Cloud",source:"AWS CloudTrail / GuardDuty",mitre:"T1530",tags:["aws","s3","cloud","data exposure"],
+   description:"S3 Block Public Access was disabled or bucket ACL changed to public-read/write. Potential data exposure.",
+   steps:[
+     {n:1,title:"Who made it public and when?",detail:"Check CloudTrail for PutBucketPublicAccessBlock, PutBucketACL.",cmds:{CLI:"aws cloudtrail lookup-events \\\n  --lookup-attributes AttributeKey=ResourceName,AttributeValue=<bucket>"}},
+     {n:2,title:"Assess data sensitivity",detail:"PII? Credentials? Source code?",cmds:{CLI:"aws s3 ls s3://<bucket> --recursive\naws s3 ls s3://<bucket> | grep -E '\\.(env|pem|key|secret|config|csv|sql)'"}},
+     {n:3,title:"Check if data was already accessed",detail:"Review S3 access logs for external IPs.",cmds:{CLI:"aws cloudtrail lookup-events \\\n  --lookup-attributes AttributeKey=EventName,AttributeValue=GetObject"}},
+     {n:4,title:"Remediate immediately",detail:"Re-enable Block Public Access.",cmds:{CLI:"aws s3api put-public-access-block --bucket <bucket> \\\n  --public-access-block-configuration \\\n  \"BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true\""}}
+   ],
+   containment:["Re-enable S3 Block Public Access immediately","Remove any public bucket policies","Notify data owner + DPO if PII confirmed"],
+   escalate:["PII confirmed exposed → DPO + Legal immediately","Credentials/API keys in bucket → rotate ALL"],
+   fp:["Intentional static website hosting bucket","Public CDN assets bucket"],sla:"Ack 30m | Investigate 2h | Resolve 8h"},
+  {id:"SOC-009",name:"BEC – Inbox Forwarding Rule Created",severity:"high",category:"Email",source:"Office 365 / Exchange",mitre:"T1114.003",tags:["bec","forwarding","email","inbox rule"],
+   description:"New inbox forwarding rule created — silently forwarding emails to an external address. Classic BEC step.",
+   steps:[
+     {n:1,title:"Identify what the rule does",detail:"Forward to external address? Delete specific subjects?",cmds:{KQL:"OfficeActivity | where Operation in (\"New-InboxRule\",\"Set-InboxRule\",\"UpdateInboxRules\")\n| where TimeGenerated > ago(24h)\n| project TimeGenerated, UserId, ClientIP, Parameters",PowerShell:"Get-InboxRule -Mailbox \"<user>\" | Select Name,ForwardTo,DeleteMessage"}},
+     {n:2,title:"User or attacker created it?",detail:"Was the rule created from an unusual IP at an unusual time?",cmds:{KQL:"SigninLogs | where UserPrincipalName == \"<user>\"\n| where TimeGenerated between(datetime(<time>)-1h..datetime(<time>))"}},
+     {n:3,title:"Check for in-progress wire fraud",detail:"Did attacker search for financial keywords?",cmds:{KQL:"OfficeActivity | where UserId == \"<user>\"\n| where Operation == \"SearchQuery\"\n| where RenderedDescription has_any('invoice','payment','wire','bank','transfer')"}}
+   ],
+   containment:["Remove forwarding rule immediately — document before deleting","Revoke all active sessions","Contact Finance — check for in-progress wire transfers"],
+   escalate:["Financial fraud actively in progress → Finance + Legal immediately","C-suite account compromised → CISO NOW"],
+   fp:["Legitimate user setting up email client forwarding","CRM/Helpdesk auto-forwarding rule"],sla:"Ack 15m | Investigate 30m | Resolve 2h"},
+  {id:"SOC-010",name:"Cloud Credential Exposed in Source Code",severity:"critical",category:"Cloud",source:"GitHub Advanced Security",mitre:"T1552.001",tags:["credential","apikey","github","secret scanning"],
+   description:"API key, access token, or cloud credential committed to source code repository. If public, already compromised.",
+   steps:[
+     {n:1,title:"Assess exposure scope",detail:"Public repository = credential already stolen (bots scan GitHub in real-time).",cmds:{CLI:"gh repo view <repo> --json visibility\ngit log --all --follow -p <file> | grep -A5 -B5 \"<key_pattern>\""}},
+     {n:2,title:"Check for unauthorized use in CloudTrail",detail:"Has the key already been used from unusual IPs?",cmds:{CLI:"aws cloudtrail lookup-events \\\n  --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=<KEY_ID>"}},
+     {n:3,title:"Rotate immediately — before removing from git",detail:"Rotate the credential BEFORE removing from git history.",cmds:{CLI:"# AWS — rotate access key\naws iam create-access-key --user-name <user>\naws iam delete-access-key --access-key-id <OLD_KEY_ID>\n# Remove from git history\ngit-filter-repo --path <file> --invert-paths\ngit push origin --force --all"}}
+   ],
+   containment:["Rotate/revoke credential IMMEDIATELY","Audit all actions performed with exposed credential","Remove from git history with git-filter-repo","Enable secret scanning on all repos"],
+   escalate:["Unauthorized API usage confirmed → IR team NOW","Customer data accessed → Legal + DPO"],
+   fp:["Intentional test/dummy key marked as example","Redacted credential with placeholder values"],sla:"Ack 10m | Rotate 30m | Investigate 2h"},
+  {id:"SOC-011",name:"LSASS Memory Dumping",severity:"critical",category:"Endpoint",source:"Sysmon / EDR",mitre:"T1003.001",tags:["lsass","credential dumping","mimikatz","procdump"],
+   description:"Process accessed LSASS memory — classic credential harvesting. Mimikatz, ProcDump, Task Manager dump.",
+   steps:[
+     {n:1,title:"Identify the dump tool and method",detail:"Mimikatz leaves sekurlsa module. ProcDump leaves .dmp files.",cmds:{KQL:"Event | where Source == \"Microsoft-Windows-Sysmon\" | where EventID == 10\n| where RenderedDescription contains \"lsass.exe\"\n| where RenderedDescription !contains \"Windows Defender\"",Splunk:"index=sysmon EventCode=10 TargetImage=\"*lsass.exe\"\nNOT SourceImage IN (\"*\\\\MsMpEng.exe\",\"*\\\\csrss.exe\")\n| table _time, ComputerName, SourceImage, GrantedAccess"}},
+     {n:2,title:"Check for .dmp files",detail:"ProcDump or Task Manager dump: .dmp file in temp directory.",cmds:{PowerShell:"Get-ChildItem -Path C:\\ -Include *.dmp,*.dump -Recurse | Sort LastWriteTime | Select-Object -Last 10"}},
+     {n:3,title:"Were dumped creds used for lateral movement?",detail:"After LSASS dump attacker uses creds within minutes.",cmds:{KQL:"SecurityEvent | where EventID == 4624 | where LogonType in (3,10)\n| where TimeGenerated > \"<dump_time>\"\n| where IpAddress == \"<attacker_ip>\""}}
+   ],
+   containment:["Isolate host immediately via EDR","Disable all accounts logged on","Reset ALL domain-admin passwords","Enable Credential Guard"],
+   escalate:["Domain admin creds on system → CISO + IR immediately","LSASS dump on Domain Controller → full forest-wide response"],
+   fp:["Authorized red team / pen test","Windows Error Reporting creating memory dumps"],sla:"Ack 10m | Investigate 30m | Resolve 2h"},
+  {id:"SOC-012",name:"Kerberoasting – Service Account Attack",severity:"high",category:"Identity",source:"Windows Security Events / AD",mitre:"T1558.003",tags:["kerberoasting","kerberos","active directory","service account"],
+   description:"Multiple Kerberos TGS ticket requests with RC4 encryption (0x17) from a single account. Attacker cracking offline.",
+   steps:[
+     {n:1,title:"Detect anomalous TGS requests",detail:"Normal users request 1-3 TGS tickets. Kerberoasting = many TGS requests quickly.",cmds:{KQL:"SecurityEvent | where EventID == 4769\n| where TicketEncryptionType == \"0x17\"\n| where ServiceName != \"krbtgt\" | where ServiceName !endswith \"$\"\n| summarize TGS_Count=count(), Services=make_set(ServiceName)\n  by AccountName, ClientAddress\n| where TGS_Count >= 3 | sort by TGS_Count desc"}},
+     {n:2,title:"Identify targeted service accounts",detail:"Which accounts targeted? High-privilege SPNs = high-value targets.",cmds:{PowerShell:"Get-ADUser -Filter {ServicePrincipalName -ne \"$null\"}\n  -Properties ServicePrincipalName,PasswordLastSet |\n  Where {$_.PasswordLastSet -lt (Get-Date).AddDays(-365)} |\n  Select Name,SamAccountName,PasswordLastSet"}}
+   ],
+   containment:["Reset passwords on ALL targeted service accounts immediately","Convert to Managed Service Accounts (gMSA) where possible","Enable AES-only Kerberos encryption"],
+   escalate:["Service account with DA privileges targeted → CISO + IR","Evidence of successful crack and use → full IR"],
+   fp:["Legitimate admin enumerating service accounts"],sla:"Ack 30m | Investigate 2h | Resolve 8h"},
+  {id:"SOC-013",name:"Large Upload to Personal Cloud Storage",severity:"high",category:"Cloud",source:"Proxy / CASB / DLP",mitre:"T1567.002",tags:["exfiltration","cloud","upload","dlp","insider"],
+   description:"Abnormally large data transfer to personal cloud storage (Dropbox, Google Drive personal, MEGA). Insider threat or attacker staging.",
+   steps:[
+     {n:1,title:"Quantify volume and destination",detail:"How much data? Personal account or corporate tenant?",cmds:{KQL:"ProxyLogs | where TimeGenerated > ago(24h)\n| where RequestBytes > 10000000\n| summarize TotalMB=sum(RequestBytes)/1000000, Sessions=count()\n  by DeviceName, RemoteIP, Url\n| where TotalMB > 100 | sort by TotalMB desc"}},
+     {n:2,title:"Identify user and data classification",detail:"Which user? What data?",cmds:{KQL:"OfficeActivity | where Operation in (\"FileSyncUploadedFull\",\"FileUploaded\")\n| where TimeGenerated > ago(24h)\n| summarize Files=count() by UserId, SiteUrl | sort by Files desc"}},
+     {n:3,title:"Correlate with HR events",detail:"PIP, resignation, disciplinary action?",cmds:{CLI:"# Check HR system for recent disciplinary actions"}}
+   ],
+   containment:["Revoke cloud storage access if insider confirmed","Block destination domain at proxy","Notify Legal and HR if insider threat suspected"],
+   escalate:["PII/confidential data confirmed → Legal + HR + CISO","Resigning employee uploading → HR + Legal immediately"],
+   fp:["Authorized IT migration to new cloud provider","Developer uploading large builds"],sla:"Ack 30m | Investigate 2h | Resolve 8h"},
+  {id:"SOC-014",name:"UAC Bypass – Privilege Escalation",severity:"high",category:"Endpoint",source:"Sysmon / Windows Events",mitre:"T1548.002",tags:["uac bypass","privilege escalation","windows"],
+   description:"UAC bypass technique detected — attacker elevating from standard user to admin without prompt.",
+   steps:[
+     {n:1,title:"Identify UAC bypass technique",detail:"Many techniques: fodhelper, eventvwr, sdclt, cmstp, computerdefaults.",cmds:{KQL:"Event | where Source == \"Microsoft-Windows-Sysmon\" | where EventID == 1\n| where RenderedDescription has_any('fodhelper','eventvwr','sdclt','cmstp','computerdefaults')\n| where RenderedDescription !contains 'C:\\\\Windows\\\\System32'"}},
+     {n:2,title:"Confirm escalation success",detail:"Did the elevated process launch? What did it do first?",cmds:{KQL:"Event | where Source == \"Microsoft-Windows-Sysmon\" | where EventID == 1\n| where RenderedDescription contains \"Integrity Level: High\"\n| where TimeGenerated > \"<bypass_time>\""}}
+   ],
+   containment:["Kill elevated malicious process immediately","Isolate host if post-escalation payload executed","Clean registry keys used for UAC bypass"],
+   escalate:["Post-escalation payload with network connection → L3 + IR"],
+   fp:["Authorized admin tool using auto-elevation","Software installer using elevated COM objects"],sla:"Ack 15m | Investigate 1h | Resolve 3h"},
+  {id:"SOC-015",name:"OAuth App Abuse – Consent Phishing",severity:"high",category:"Identity",source:"Azure AD / Entra ID",mitre:"T1550.001",tags:["oauth","consent phishing","azure","app permissions"],
+   description:"Suspicious OAuth app granted high permissions. App may have Mail.ReadWrite enabling persistent access even after password reset.",
+   steps:[
+     {n:1,title:"Review granted OAuth permissions",detail:"Mail.ReadWrite, Files.ReadWrite, User.Read.All = persistent tenant access.",cmds:{KQL:"AuditLogs | where OperationName == \"Consent to application\"\n| where TimeGenerated > ago(7d)\n| where Result == \"success\"\n| project TimeGenerated, InitiatedBy, TargetResources"}},
+     {n:2,title:"Identify app origin",detail:"Known legitimate app? Publisher verified? App age?",cmds:{CLI:"# Azure Portal > Enterprise Applications > All Applications\n# Filter: Created Date last 7 days"}},
+     {n:3,title:"Review app activity post-consent",detail:"What has the app done since consent was granted?",cmds:{KQL:"AuditLogs | where OperationName in (\"Update application\",\"Add service principal\")\n| project TimeGenerated, InitiatedBy, OperationName, TargetResources"}}
+   ],
+   containment:["Revoke OAuth consent for suspicious app immediately","Invalidate all refresh tokens issued to the app","Block app in Azure AD Enterprise Applications"],
+   escalate:["App had Mail.ReadWrite or Files.ReadWrite → data breach assessment"],
+   fp:["Legitimate SaaS tool user approved","IT-sanctioned integration via informal consent flow"],sla:"Ack 30m | Investigate 2h | Resolve 8h"},
+  {id:"SOC-016",name:"Web Shell Deployed on Server",severity:"critical",category:"Network",source:"WAF / IDS / File Integrity",mitre:"T1505.003",tags:["webshell","persistence","server","php","aspx"],
+   description:"Web shell detected on internet-facing web server. Persistent remote code execution via file upload vulnerability.",
+   steps:[
+     {n:1,title:"Find and preserve the web shell",detail:"Do NOT delete before forensic copy.",cmds:{CLI:"find /var/www/ -name '*.php' -newer /var/www/legit.php\ngrep -r 'eval(base64_decode' /var/www/\ngrep -r 'system($' /var/www/"}},
+     {n:2,title:"Review web server access logs",detail:"Who accessed the web shell? What commands ran?",cmds:{CLI:"grep '<webshell_path>' /var/log/apache2/access.log | tail -200"}},
+     {n:3,title:"Determine delivery vector",detail:"How was the web shell uploaded?",cmds:{CLI:"ls -la /var/www/uploads/ | tail -50\ngrep 'admin\\|wp-admin' /var/log/apache2/access.log | grep 'POST'"}}
+   ],
+   containment:["Take web server offline or IP-whitelist immediately","Delete web shell AFTER forensic copy","Patch vulnerability used for upload","Rotate all web app credentials"],
+   escalate:["Database accessed via shell → DBA + Legal immediately","Customer data accessed → DPO + breach notification"],
+   fp:["Legitimate dev tool accidentally left on server"],sla:"Ack 10m | Investigate 1h | Resolve 4h"},
+  {id:"SOC-017",name:"Scheduled Task / Cron Persistence",severity:"medium",category:"Endpoint",source:"Sysmon / Windows Events / EDR",mitre:"T1053.005",tags:["persistence","scheduled task","cron"],
+   description:"New scheduled task created by non-standard user pointing to suspicious binary. Common attacker persistence mechanism.",
+   steps:[
+     {n:1,title:"Identify new suspicious scheduled tasks",detail:"Filter for tasks created by non-SYSTEM accounts pointing to suspicious binaries.",cmds:{KQL:"SecurityEvent | where EventID == 4698\n| where SubjectUserName !in (\"SYSTEM\",\"LOCAL SERVICE\",\"NETWORK SERVICE\")\n| where TaskContent has_any('powershell','cmd','wscript','mshta','certutil')"}},
+     {n:2,title:"Analyze task action and triggers",detail:"What does it run? When?",cmds:{PowerShell:"Get-ScheduledTask | Where {$_.TaskPath -notlike '\\Microsoft\\*'} |\n  Select TaskName, State, @{N='Actions';E={$_.Actions.Execute}} |\n  Where {$_.Actions -match 'powershell|cmd|wscript|mshta'}"}}
+   ],
+   containment:["Disable and delete suspicious scheduled task","Kill processes spawned by the task","Review all persistence (registry run keys, services, WMI)"],
+   escalate:["Task runs encoded PS or downloads from internet → L3 IR"],
+   fp:["Legitimate software installer creating maintenance task"],sla:"Ack 30m | Investigate 2h | Resolve 6h"},
+  {id:"SOC-018",name:"Phishing – Credential Harvest Landing Page",severity:"high",category:"Email",source:"Email Security / Proxy",mitre:"T1566.001",tags:["phishing","credential harvest","landing page"],
+   description:"Active phishing campaign with fake login pages harvesting credentials. Users may have already submitted credentials.",
+   steps:[
+     {n:1,title:"Scope — who received and clicked?",detail:"How many users? O365 lookalike, VPN portal, or MFA page?",cmds:{KQL:"EmailEvents | where TimeGenerated > ago(24h)\n| where SenderMailFromDomain == \"<phishing_domain>\"\n| summarize Recipients=dcount(RecipientEmailAddress)"}},
+     {n:2,title:"Identify users who clicked the link",detail:"Proxy logs: who visited the phishing URL?",cmds:{KQL:"ProxyLogs | where Url contains \"<phishing_domain>\"\n| summarize ClickCount=count() by DeviceName, UserId, TimeGenerated"}},
+     {n:3,title:"Identify users who SUBMITTED credentials",detail:"POST requests = credentials submitted. These accounts are compromised NOW.",cmds:{KQL:"ProxyLogs | where Url contains \"<phishing_domain>\"\n| where RequestMethod == \"POST\"\n| summarize count() by DeviceName, UserId, TimeGenerated"}}
+   ],
+   containment:["Block phishing domain at email gateway AND proxy immediately","Force password reset for ALL users who submitted credentials","Revoke all sessions for affected accounts"],
+   escalate:["C-suite users clicked → CISO immediately","Mass campaign (>50 recipients) → IR + Comms"],
+   fp:["Authorized phishing simulation — verify with security awareness team FIRST"],sla:"Ack 15m | Block domain 30m | Reset passwords 2h"},
+  {id:"SOC-019",name:"Container Escape / Kubernetes Attack",severity:"critical",category:"Cloud",source:"K8s Audit Logs / Falco",mitre:"T1611",tags:["kubernetes","container escape","k8s"],
+   description:"Container escape or Kubernetes privilege abuse. Attacker can pivot to host node and cloud infrastructure.",
+   steps:[
+     {n:1,title:"Identify escape vector",detail:"Privileged pod? hostPID/hostNetwork/hostIPC? Sensitive volume mount?",cmds:{CLI:"kubectl get pods --all-namespaces -o json |\n  jq '.items[] | select(.spec.containers[].securityContext.privileged==true) | .metadata'"}},
+     {n:2,title:"Check for host filesystem access",detail:"/proc, /sys, /host-root = full host escape.",cmds:{CLI:"docker inspect <container_id> | jq '.[].Mounts'\nkubectl describe pod <pod_name> | grep -A5 'Volumes:'"}},
+     {n:3,title:"Review RBAC and service accounts",detail:"Does the compromised pod's service account have cluster-admin?",cmds:{CLI:"kubectl get clusterrolebindings -o json |\n  jq '.items[] | select(.roleRef.name==\"cluster-admin\")'"}}
+   ],
+   containment:["Kill compromised pod — kubectl delete pod <pod>","Cordon affected node — kubectl cordon <node>","Revoke service account tokens","Rotate cloud credentials if node had instance metadata access"],
+   escalate:["Host node access confirmed → CISO + Cloud team immediately","Cloud credential access via metadata → Full cloud IR"],
+   fp:["Legitimate privileged system daemon pod","Authorized security scanning pod (Falco, Aqua)"],sla:"Ack 10m | Isolate 20m | Investigate 2h | Resolve 8h"},
+  {id:"SOC-020",name:"Lateral Movement via RDP / WMI / PSExec",severity:"high",category:"Endpoint",source:"Windows Security Events / Sysmon",mitre:"T1021.001",tags:["lateral movement","rdp","wmi","psexec"],
+   description:"Attacker using built-in Windows tools for lateral movement — blends with legitimate admin activity.",
+   steps:[
+     {n:1,title:"Detect LOTL lateral movement",detail:"PSExec, WMI, net use, winrs — all leave specific EventID artifacts.",cmds:{KQL:"SecurityEvent | where EventID == 4688\n| where NewProcessName has_any('psexec','wmic','net use','winrs')\n| where CommandLine has_any('\\\\\\\\','//','\\\\admin$','\\\\c$','\\\\ipc$')\n| summarize count() by Computer, SubjectUserName, NewProcessName, bin(TimeGenerated,1h)"}},
+     {n:2,title:"Build the lateral movement hop chain",detail:"Which host initiated movement to which target?",cmds:{KQL:"SecurityEvent | where EventID in (4624,4625)\n| where LogonType in (3,10)\n| where IpAddress != \"-\" and IpAddress != \"127.0.0.1\"\n| summarize Logons=count() by IpAddress, Computer, SubjectUserName, bin(TimeGenerated,10m)"}}
+   ],
+   containment:["Isolate all hosts in lateral movement hop chain","Disable accounts used for lateral movement","Block RDP (3389) and SMB (445) at internal firewall"],
+   escalate:["DC or admin host reached → CISO + IR immediately",">5 hosts in chain → coordinated breach"],
+   fp:["Authorized IT admin using PSExec for remote support","SCCM/Intune agent activity"],sla:"Ack 15m | Investigate 1h | Resolve 4h"},
+];
+
+const HUNTS = [
+  {id:"TH-001",name:"LOLBin Abuse Hunt",mitre:"T1218",difficulty:"Medium",category:"Endpoint",
+   hypothesis:"Adversaries are abusing Windows signed binaries (certutil, regsvr32, mshta, bitsadmin) to download payloads and bypass application whitelisting.",
+   why:"LOLBin abuse appears in 60%+ of breaches. Standard AV rarely detects it.",
+   queries:{KQL:"let lolbins=dynamic(['certutil.exe','regsvr32.exe','mshta.exe','wmic.exe','bitsadmin.exe']);\nSecurityEvent | where EventID == 4688\n| where NewProcessName has_any(lolbins)\n| where CommandLine has_any('urlcache','download','decode','http://','https://')\n| project TimeGenerated, Computer, SubjectUserName, NewProcessName, CommandLine",
+            Splunk:"index=sysmon EventCode=3\nImage IN (\"*\\\\certutil.exe\",\"*\\\\regsvr32.exe\",\"*\\\\mshta.exe\")\nDestinationPort!=443\n| table _time, ComputerName, Image, DestinationIp, DestinationPort",
+            SIGMA:"title: LOLBin Network Activity\ndetection:\n  sel:\n    EventID: 3\n    Image|endswith:\n      - '\\\\certutil.exe'\n      - '\\\\regsvr32.exe'\n      - '\\\\mshta.exe'\n  filter:\n    DestinationIp|startswith: ['10.','192.168.']\n  condition: sel and not filter\nlevel: high"},
+   iocs:["certutil.exe -urlcache -split -f http://","regsvr32.exe /s /n /u /i:http://","mshta.exe javascript:"],
+   fp:["Certutil for legitimate cert management","SCCM using msiexec"],sla:"4h"},
+  {id:"TH-002",name:"Kerberoasting Attack Hunt",mitre:"T1558.003",difficulty:"Medium",category:"Identity",
+   hypothesis:"Attacker with domain user access requesting Kerberos TGS tickets for service accounts to crack offline.",
+   why:"Kerberoasting uses legitimate Kerberos protocol requests — invisible to most security tools.",
+   queries:{KQL:"SecurityEvent | where EventID == 4769\n| where TicketEncryptionType == \"0x17\"\n| where ServiceName != \"krbtgt\" | where ServiceName !endswith \"$\"\n| summarize TGS_Count=count(), Services=make_set(ServiceName)\n  by AccountName, ClientAddress\n| where TGS_Count >= 3 | sort by TGS_Count desc",
+            Splunk:"index=wineventlog EventCode=4769 Ticket_Encryption_Type=0x17\nNOT Service_Name=\"krbtgt\"\n| stats count as tgs, dc(Service_Name) as svcs by Account_Name, Client_Address\n| where tgs >= 3 | sort -tgs",
+            SIGMA:"title: Kerberoasting\ndetection:\n  sel: {EventID: 4769, TicketEncryptionType: '0x17'}\n  filter: {ServiceName|endswith: '$'}\n  condition: sel and not filter | count() by AccountName > 3\n  timeframe: 1h\nlevel: high"},
+   iocs:["Multiple 4769 RC4 (0x17) from single account in <1h","Rapid requests across many SPNs"],
+   fp:["Legitimate admin enumerating service accounts"],sla:"4h"},
+  {id:"TH-003",name:"C2 Beaconing Pattern Hunt",mitre:"T1071.001",difficulty:"Hard",category:"Network",
+   hypothesis:"A compromised host sends periodic HTTP/HTTPS requests to C2 at regular jitter-controlled intervals. Cobalt Strike default: 60s with 10% jitter.",
+   why:"C2 beaconing is the lifeline of modern attacks. Early detection stops lateral movement before it progresses.",
+   queries:{KQL:"ProxyLogs | where TimeGenerated > ago(24h)\n| where RemoteIP !startswith \"10.\"\n| where RemoteIP !startswith \"192.168.\"\n| summarize Count=count(), AvgBytes=avg(RequestBytes), StdDev=stdev(RequestBytes)\n  by DeviceName, RemoteIP, bin(TimeGenerated,1h)\n| where Count > 20 and AvgBytes < 1000 and StdDev < 200\n| sort by Count desc",
+            Splunk:"index=proxy | bucket _time span=1h\n| stats count, avg(bytes_out) as avg_b, stdev(bytes_out) as sd_b\n  by src_ip, dest_ip\n| where count > 20 AND avg_b < 1000 AND sd_b < 200 | sort -count",
+            SIGMA:"title: Potential C2 Beaconing\ndetection:\n  sel:\n    EventID: 3\n    DestinationPort: [80,443,8080,8443,4444]\n  filter:\n    DestinationIp|startswith: ['10.','192.168.']\n  condition: sel and not filter | count() by SourceIp > 20\n  timeframe: 1h\nlevel: medium"},
+   iocs:["Consistent intervals with <15% jitter","Small payload <1KB per request","Domain registered <30 days"],
+   fp:["Browser telemetry","Security agent heartbeats","Cloud sync clients"],sla:"8h"},
+  {id:"TH-004",name:"Cloud Storage Exfiltration Hunt",mitre:"T1567.002",difficulty:"Medium",category:"Cloud",
+   hypothesis:"Attackers or insiders are exfiltrating data to personal cloud storage (Dropbox, Google Drive, MEGA) bypassing DLP controls.",
+   why:"Cloud-to-cloud exfiltration bypasses traditional network DLP. Legitimate platforms make it invisible without CASB.",
+   queries:{KQL:"ProxyLogs | where TimeGenerated > ago(7d)\n| where Url has_any('dropbox.com','box.com','mega.nz','wetransfer.com','gofile.io')\n| summarize TotalMB=sum(RequestBytes)/1000000, Sessions=count()\n  by DeviceName, UserID, Url\n| where TotalMB > 50 | sort by TotalMB desc",
+            Splunk:"index=proxy url IN (\"*dropbox.com*\",\"*mega.nz*\",\"*wetransfer.com*\")\n| stats sum(bytes_out) as total_bytes, count as sessions by src_ip, user, url\n| where total_bytes > 52428800 | sort -total_bytes",
+            SIGMA:"title: Cloud Storage Exfiltration\ndetection:\n  sel:\n    DestinationHostname|contains:\n      - 'dropbox.com'\n      - 'mega.nz'\n      - 'wetransfer.com'\n    RequestBytes: '>10000000'\n  condition: sel\nlevel: medium"},
+   iocs:["Large upload to personal cloud storage (>50MB)","Cloud storage access from server, not workstation"],
+   fp:["Authorized IT migration project","Developer uploading large build artifacts"],sla:"4h"},
+  {id:"TH-005",name:"Suspicious Service Account Hunt",mitre:"T1078.002",difficulty:"Hard",category:"Identity",
+   hypothesis:"Service accounts are being used interactively or from unexpected locations, indicating credential theft.",
+   why:"Service accounts have excessive privileges and weak passwords. Attackers specifically target them.",
+   queries:{KQL:"SigninLogs | where UserPrincipalName has_any(\"svc-\",\"service-\",\"-svc\",\"_svc\")\n| where ResultType == 0\n| project TimeGenerated, UserPrincipalName, IPAddress, Location, AppDisplayName",
+            Splunk:"index=azure sourcetype=azure:aad:signin\n(user=\"svc-*\" OR user=\"*-svc\" OR user=\"service-*\")\nResultType=0\n| table _time, user, src_ip, location, app"},
+   iocs:["Service account interactive login (not service-to-service)","Service account authenticating from non-server IP"],
+   fp:["Emergency admin using service account"],sla:"4h"},
+  {id:"TH-006",name:"Living-off-the-Land Lateral Movement",mitre:"T1021.001",difficulty:"Hard",category:"Endpoint",
+   hypothesis:"Attackers use built-in Windows tools (PSExec, WMI, RDP, WinRM) for lateral movement to evade detection.",
+   why:"LOTL lateral movement is in 80%+ of enterprise breaches. Bypasses signature-based detection entirely.",
+   queries:{KQL:"SecurityEvent | where EventID == 4688\n| where NewProcessName has_any('psexec','wmic','net use','xcopy','winrs')\n| where CommandLine has_any('\\\\\\\\','//','\\\\admin$','\\\\c$','\\\\ipc$')\n| summarize count() by Computer, SubjectUserName, NewProcessName, bin(TimeGenerated,1h)",
+            Splunk:"index=wineventlog EventCode IN (4688,7045)\n(NewProcessName=\"*psexec*\" OR CommandLine=\"*\\\\\\\\*admin$*\")\n| stats count by host, user, NewProcessName, CommandLine | sort -count"},
+   iocs:["psexec.exe with remote host arguments","wmic /node:<remote> process call create","SMB connection followed by service creation (EventID 7045)"],
+   fp:["Authorized IT admin using PSExec","SCCM/Intune agent activity"],sla:"6h"},
+  {id:"TH-007",name:"Active Directory Reconnaissance Hunt",mitre:"T1018",difficulty:"Medium",category:"Identity",
+   hypothesis:"Attacker performing AD reconnaissance using nltest, dsquery, AdFind, or BloodHound before lateral movement.",
+   why:"AD recon is a critical pre-attack phase. Detecting it early gives the best chance to stop a breach.",
+   queries:{KQL:"SecurityEvent | where EventID == 4688\n| where NewProcessName has_any('nltest','dsquery','dsget','adfind','bloodhound','sharphound','powerview')\n| project TimeGenerated, Computer, SubjectUserName, NewProcessName, CommandLine\n| sort by TimeGenerated desc",
+            Splunk:"index=wineventlog EventCode=4688\nNewProcessName IN (\"*nltest*\",\"*dsquery*\",\"*adfind*\",\"*bloodhound*\",\"*sharphound*\")\n| table _time, host, user, NewProcessName, CommandLine"},
+   iocs:["nltest /domain_trusts or nltest /dclist","dsquery user -limit 0 (dump all users)","BloodHound SharpHound collection from non-admin host"],
+   fp:["IT admin legitimately enumerating AD","Authorized pen test","AD management tool (RSAT)"],sla:"4h"},
+  {id:"TH-008",name:"Suspicious Parent–Child Process Hunt",mitre:"T1059",difficulty:"Medium",category:"Endpoint",
+   hypothesis:"Malware delivery via Office macros, browser exploits, or social engineering creates suspicious parent-child process relationships.",
+   why:"Word spawning PowerShell is almost always malicious. High-fidelity detection with very few legitimate exceptions.",
+   queries:{KQL:"Event | where Source == \"Microsoft-Windows-Sysmon\" | where EventID == 1\n| extend ParentImg = extract('ParentImage: (.*)',1,RenderedDescription)\n| extend ChildImg = extract('Image: (.*)',1,RenderedDescription)\n| where ParentImg has_any('winword.exe','excel.exe','powerpnt.exe','outlook.exe')\n| where ChildImg has_any('powershell.exe','cmd.exe','wscript.exe','mshta.exe','certutil.exe')\n| project TimeGenerated, Computer, ParentImg, ChildImg",
+            Splunk:"index=sysmon EventCode=1\n(ParentImage=\"*winword*\" OR ParentImage=\"*excel*\" OR ParentImage=\"*outlook*\")\n(Image=\"*powershell*\" OR Image=\"*cmd.exe\" OR Image=\"*wscript*\")\n| table _time, ComputerName, ParentImage, Image, CommandLine"},
+   iocs:["winword.exe → powershell.exe","excel.exe → cmd.exe with encoded command","outlook.exe → wscript.exe"],
+   fp:["Legitimate macro-enabled business document with approved script"],sla:"2h"},
+  {id:"TH-009",name:"PowerShell Downgrade Attack Hunt",mitre:"T1059.001",difficulty:"Medium",category:"Endpoint",
+   hypothesis:"Attackers deliberately downgrading PowerShell to v2 to bypass Constrained Language Mode, AMSI, and Script Block Logging.",
+   why:"PowerShell v2 has no AMSI, no Script Block Logging — attacker completely bypasses all modern PS security controls.",
+   queries:{KQL:"SecurityEvent | where EventID == 4688\n| where NewProcessName endswith \"powershell.exe\"\n| where CommandLine contains \"-Version 2\" or CommandLine contains \"-v 2\"\n| project TimeGenerated, Computer, SubjectUserName, CommandLine, ParentProcessName",
+            Splunk:"index=wineventlog EventCode=4688\nImage=\"*powershell*\"\nCommandLine IN (\"*-Version 2*\",\"*-v 2*\")\n| table _time, host, user, CommandLine, ParentImage",
+            SIGMA:"title: PowerShell Downgrade Attack\ndetection:\n  sel:\n    EventID: 4688\n    NewProcessName|endswith: '\\\\powershell.exe'\n    CommandLine|contains: '-Version 2'\n  condition: sel\nlevel: high"},
+   iocs:["powershell.exe -Version 2 in any command line","PS v2 execution in environment with PS 5.1+"],
+   fp:["Legacy script explicitly requiring PS v2 (very rare)"],sla:"2h"},
+  {id:"TH-010",name:"Domain Controller Lateral Movement Hunt",mitre:"T1078.002",difficulty:"Hard",category:"Identity",
+   hypothesis:"An attacker is moving laterally toward Domain Controllers — the final step before full domain compromise.",
+   why:"DC access = game over. Detecting movement toward DCs before arrival gives the last chance to prevent takeover.",
+   queries:{KQL:"SecurityEvent | where EventID == 4624\n| where LogonType in (3,10)\n| where Computer has_any(\"dc\",\"domaincontroller\",\"ads\")\n| where SubjectUserName !in (\"SYSTEM\",\"LOCAL SERVICE\",\"NETWORK SERVICE\")\n| summarize LogonCount=count() by IpAddress, SubjectUserName, Computer, bin(TimeGenerated,1h)\n| where LogonCount > 3 | sort by LogonCount desc",
+            Splunk:"index=wineventlog EventCode=4624\n(host=\"*dc*\" OR host=\"*domaincontroller*\")\nLogon_Type IN (3,10)\nNOT user IN (\"SYSTEM\",\"LOCAL SERVICE\")\n| stats count as logons by src_ip, user, host\n| where logons > 3 | sort -logons"},
+   iocs:["Non-admin workstation connecting to DC on port 445 or 389","Service account interactive logon to DC","Tools like Impacket, BloodHound, Rubeus targeting DC"],
+   fp:["IT admin legitimate DC maintenance","Domain-joined device normal LDAP/Kerberos communication"],sla:"2h"},
+];
+
+const IR_PLAYBOOKS = [
+  {id:"IR-001",name:"Ransomware Incident Response",severity:"critical",category:"Malware",description:"End-to-end ransomware IR following NIST SP 800-61 framework.",
+   phases:{
+     prepare:{title:"Prepare",icon:"🛡",color:"#818cf8",actions:["Maintain tested, air-gapped, immutable backups (3-2-1 rule)","Deploy EDR with behavioral ransomware detection across 100% of endpoints","Implement network segmentation to prevent SMB-based lateral spread","Disable SMBv1 and restrict RDP behind VPN + MFA","Pre-negotiate IR retainer contract","Test backup restoration quarterly","Define BCP thresholds: when to invoke disaster recovery"],queries:[]},
+     detect:{title:"Detect & Analyze",icon:"🔍",color:"#22d3ee",actions:["Confirm ransomware via encrypted file extensions, ransom note, VSS deletion","Map patient zero host BEFORE investigating any host","Identify ALL affected hosts — build complete scope first","Preserve forensic evidence: memory dumps, disk images, network captures","Document attacker TTPs for law enforcement and insurance claim","Notify CISO and executive team immediately"],
+      queries:["SecurityEvent | where EventID == 4663\n| where ObjectName matches regex @'.*\\.(locked|encrypted|WNCRY|ryk|conti|akira)$'\n| summarize Files=count(), First=min(TimeGenerated) by Computer\n| where Files > 20 | sort by First asc","SecurityEvent\n| where CommandLine has_any('vssadmin delete shadows','bcdedit /set recoveryenabled no','wmic shadowcopy delete')\n| project TimeGenerated, Computer, Account, CommandLine"]},
+     contain:{title:"Contain",icon:"🔒",color:"#f43f5e",actions:["🔴 Isolate ALL infected hosts via EDR — BEFORE any investigation","Block all C2 IPs and domains at firewall perimeter","Disable all affected user accounts in AD and Azure AD","Notify law enforcement: FBI IC3 (US), CISA, relevant national CERT","Preserve ALL log data before any remediation","Isolate network segments showing active lateral spread via SMB"],queries:[]},
+     eradicate:{title:"Eradicate",icon:"🗑",color:"#f59e0b",actions:["Remove all ransomware artifacts and dropper components","Rebuild affected systems from verified clean images","Patch the confirmed initial access vulnerability","Reset ALL passwords for accounts on affected systems","Remove all attacker persistence (tasks, registry run keys, services, WMI)","Rotate KRBTGT twice (minimum 10 hours apart) if domain compromise confirmed"],queries:[]},
+     recover:{title:"Recover",icon:"✅",color:"#22c55e",actions:["Restore from verified, clean, pre-incident backups only","Test all restored systems before returning to production","Full EDR sweep on restored systems before reconnecting","Restore in phases: critical business systems first","Monitor all restored systems intensively for 30 days","Brief all stakeholders on recovery status and timeline"],queries:[]}
+   },
+   sla:"Detect 30m | Contain 2h | Eradicate 48h | Recover 72h",
+   escalation:[{role:"SOC L2",trigger:"Alert confirmed as ransomware",contact:"Immediate"},{role:"CISO",trigger:"Ransomware on >1 host",contact:"30 minutes"},{role:"CTO / C-Suite",trigger:"Critical business systems encrypted",contact:"1 hour"},{role:"Legal / DPO",trigger:"PII or PHI encrypted",contact:"2 hours"},{role:"IR Retainer",trigger:"Human-operated ransomware confirmed",contact:"1 hour"}]},
+  {id:"IR-002",name:"Business Email Compromise (BEC/ATO)",severity:"critical",category:"Identity",description:"Account takeover leading to BEC — invoice fraud, wire transfer manipulation, or executive impersonation.",
+   phases:{
+     prepare:{title:"Prepare",icon:"🛡",color:"#818cf8",actions:["Enforce MFA on all email accounts — Finance and Executive accounts are mandatory","Configure DMARC p=reject, DKIM, and SPF on all owned domains","Enable mailbox audit logging across all accounts (90+ day retention)","Train Finance: verify wire changes via out-of-band phone callback","Configure SIEM alerts for inbox rule creation and BEC keywords"],queries:[]},
+     detect:{title:"Detect & Analyze",icon:"🔍",color:"#22d3ee",actions:["Identify compromised account via impossible travel or suspicious inbox rule","Determine exact timeframe of attacker mailbox access","Check for forwarding rules, deleted items, email search history","Is financial fraud actively in progress? — call Finance department NOW"],
+      queries:["OfficeActivity | where UserId == \"<user>\"\n| where Operation in (\"New-InboxRule\",\"Set-InboxRule\",\"UpdateInboxRules\")\n| project TimeGenerated, Operation, ClientIP, Parameters","OfficeActivity | where UserId == \"<user>\"\n| where Operation == \"SearchQuery\"\n| where RenderedDescription has_any('invoice','payment','wire','bank','transfer')"]},
+     contain:{title:"Contain",icon:"🔒",color:"#f43f5e",actions:["Revoke all active sessions and refresh tokens immediately","Force password reset via out-of-band phone call — never email","Remove ALL attacker-created inbox rules — document before deleting","Block attacker source IPs in Conditional Access Named Locations","Contact Finance immediately — check for wire transfers sent in last 48h"],queries:[]},
+     eradicate:{title:"Eradicate",icon:"🗑",color:"#f59e0b",actions:["Remove all attacker-created inbox rules and mail flow rules","Revoke all OAuth app grants made during the compromise period","Remove any unauthorized MFA devices or recovery phone numbers","Force complete MFA re-enrollment with new authenticator"],queries:[]},
+     recover:{title:"Recover",icon:"✅",color:"#22c55e",actions:["Contact Finance — attempt fraud reversal within bank's reversal window (24-72h)","Notify sending banks and wire recipients to initiate clawback","Restore attacker-deleted emails from backup if available","Enable FIDO2 hardware keys or number matching MFA for highest-risk accounts","Monitor account and mailbox activity intensively for 90 days"],queries:[]}
+   },
+   sla:"Detect 15m | Contain 30m | Eradicate 4h | Recover 24h",
+   escalation:[{role:"SOC L2",trigger:"Inbox rule or impossible travel confirmed",contact:"Immediate"},{role:"Finance Director",trigger:"Suspicious financial activity detected",contact:"15 minutes"},{role:"CISO",trigger:"C-suite account compromised",contact:"30 minutes"}]},
+  {id:"IR-003",name:"Data Breach / Exfiltration Response",severity:"critical",category:"Data Loss",description:"Confirmed or suspected unauthorized data exfiltration. Triggers mandatory breach notification requirements.",
+   phases:{
+     prepare:{title:"Prepare",icon:"🛡",color:"#818cf8",actions:["Maintain comprehensive data classification inventory","Deploy DLP monitoring cloud uploads, email attachments, and removable media","Know breach notification obligations: GDPR 72h, HIPAA 60 days, state laws","Pre-engage forensic firm and outside legal counsel","Enable CASB for visibility into cloud storage access"],queries:[]},
+     detect:{title:"Detect & Analyze",icon:"🔍",color:"#22d3ee",actions:["Determine what data was exfiltrated — classification level and estimated record count","Identify exfiltration method: email, cloud upload, USB, API, database query","Establish precise timeline: when did exfil begin and total volume taken","Calculate breach notification obligations based on data type and jurisdiction"],
+      queries:["AzureActivity\n| where OperationName contains \"Export\" or OperationName contains \"Download\"\n| summarize Count=count(), TotalBytes=sum(toint(Properties.contentLength))\n  by Caller, OperationName | sort by TotalBytes desc","OfficeActivity\n| where Operation in (\"FileSyncDownloadedFull\",\"FileDownloaded\",\"FileCopied\")\n| summarize Files=count() by UserId, ClientIP | sort by Files desc"]},
+     contain:{title:"Contain",icon:"🔒",color:"#f43f5e",actions:["Block exfiltration destination at proxy and firewall","Revoke credentials for all compromised accounts immediately","Notify Legal immediately — breach notification clock starts NOW","Preserve all logs with legal hold notification"],queries:[]},
+     eradicate:{title:"Eradicate",icon:"🗑",color:"#f59e0b",actions:["Remove all attacker access vectors and persistence mechanisms","Patch all confirmed exploited vulnerabilities immediately","Revoke and rotate all credentials that had access to exfiltrated data"],queries:[]},
+     recover:{title:"Recover",icon:"✅",color:"#22c55e",actions:["Complete breach impact assessment — legally required in most jurisdictions","File breach notifications within regulatory timeframes (GDPR 72h, HIPAA 60 days)","Notify affected data subjects as required by applicable regulation","Arrange credit monitoring for affected individuals"],queries:[]}
+   },
+   sla:"Detect 30m | Contain 4h | Notify Legal 2h | Regulatory Notice 72h",
+   escalation:[{role:"Legal / DPO",trigger:"PII confirmed exfiltrated",contact:"2 hours"},{role:"CISO",trigger:"Any data breach confirmed",contact:"Immediate"},{role:"Regulatory Authority",trigger:"GDPR, HIPAA, or PCI DSS breach",contact:"72 hours"}]},
+  {id:"IR-004",name:"APT / Nation-State Intrusion",severity:"critical",category:"Advanced Threat",description:"Advanced persistent threat with sophisticated TTPs, long dwell time, and strategic objectives.",
+   phases:{
+     prepare:{title:"Prepare",icon:"🛡",color:"#818cf8",actions:["Implement zero-trust microsegmentation for crown jewel assets","Deploy deception technology (honeypots, honeytokens) for early APT detection","Maintain threat intelligence feeds specific to your sector's APT groups","Establish classified communication channels for sensitive IR discussion","Know your crown jewels: what would a nation-state want from your organization?"],queries:[]},
+     detect:{title:"Detect & Analyze",icon:"🔍",color:"#22d3ee",actions:["Assume long dwell time — average APT dwell is 200+ days. Look back 12 months.","Identify initial entry: spearphishing, supply chain, zero-day, or insider","Map ALL systems and accounts touched by the threat actor","Identify targeted data — reveals the actor's strategic objective","Engage government CERT or threat intelligence partner immediately"],
+      queries:["Event | where Source == \"Microsoft-Windows-Sysmon\" | where EventID == 3\n| where DestinationIP !startswith \"10.\"\n| where InitiatingProcessName has_any('rundll32','powershell','wscript','mshta')\n| summarize Connections=count() by Computer, InitiatingProcessName, DestinationIP, DestinationPort"]},
+     contain:{title:"Contain",icon:"🔒",color:"#f43f5e",actions:["DO NOT alert the attacker — covert monitoring may be preferable to immediate isolation","Deceptive containment: isolate while maintaining a honeypot environment","Cut off attacker C2 at network level — block, not just alert","Preserve forensic evidence of ALL attacker tools, TTPs, and infrastructure","Notify CISA, FBI Cyber Division, and relevant sector ISAC"],queries:[]},
+     eradicate:{title:"Eradicate",icon:"🗑",color:"#f59e0b",actions:["Do NOT eradicate until fully mapping actor's presence — you may miss implants","Rebuild ALL compromised systems from clean media — never clean in place","Rotate ALL credentials and certificates organization-wide","Rebuild AD forest if domain compromise confirmed","Engage external IR firm with APT specialization"],queries:[]},
+     recover:{title:"Recover",icon:"✅",color:"#22c55e",actions:["Staged recovery with intensive monitoring — assume re-compromise attempts","Implement zero-trust architecture for crown jewel access","Deploy advanced EDR/XDR with behavioral analytics across entire estate","Engage threat intelligence firm for actor attribution"],queries:[]}
+   },
+   sla:"Detect (often post-compromise) | Contain TBD | Eradicate 2-4 weeks | Recover 1-3 months",
+   escalation:[{role:"CISO",trigger:"APT indicators confirmed",contact:"Immediate"},{role:"CEO / Board",trigger:"Nation-state confirmed or suspected",contact:"24 hours"},{role:"FBI / CISA",trigger:"US critical infrastructure target",contact:"24 hours"}]},
+  {id:"IR-005",name:"Insider Threat Response",severity:"high",category:"Insider Threat",description:"Malicious or negligent insider misusing authorized access for data theft, sabotage, or fraud.",
+   phases:{
+     prepare:{title:"Prepare",icon:"🛡",color:"#818cf8",actions:["Implement UEBA for behavioral baseline and anomaly detection","Enforce least-privilege with periodic access reviews quarterly","Enable comprehensive audit logging for privileged accounts","Establish legal-approved monitoring procedures — know what you can monitor","Create cross-functional Insider Threat Program: Security, HR, Legal"],queries:[]},
+     detect:{title:"Detect & Analyze",icon:"🔍",color:"#22d3ee",actions:["Correlate technical indicators with HR context (PIP, resignation, disciplinary action)","Identify what data was accessed/exfiltrated and business sensitivity","Determine: malicious (intentional theft) or negligent (accidental exposure)?","Brief HR and Legal BEFORE contacting or interviewing the subject"],
+      queries:["// Mass download before resignation\nOfficeActivity | where UserId == \"<user>\"\n| where Operation in (\"FileDownloaded\",\"FileSyncDownloadedFull\")\n| where TimeGenerated > ago(30d)\n| summarize Files=count(), Days=dcount(bin(TimeGenerated,1d)) by UserId\n| where Files > 500 or Days > 5"]},
+     contain:{title:"Contain",icon:"🔒",color:"#f43f5e",actions:["Coordinate with HR and Legal BEFORE any action","Revoke all access simultaneously with HR notification","Preserve all data and communications for legal proceedings","Do NOT alert the subject prematurely if legal action is planned"],queries:[]},
+     eradicate:{title:"Eradicate",icon:"🗑",color:"#f59e0b",actions:["Remove all unauthorized access granted or exploited by insider","Revoke credentials the insider had access to","Reset all systems the insider administered","Review and close all data exfiltration channels used"],queries:[]},
+     recover:{title:"Recover",icon:"✅",color:"#22c55e",actions:["Brief stakeholders on incident scope with Legal and HR oversight","Engage legal counsel for potential civil or criminal proceedings","Post-incident review of insider threat program effectiveness"],queries:[]}
+   },
+   sla:"Detect: variable | Coordinate with HR/Legal: 4h | Action: coordinated with HR/Legal",
+   escalation:[{role:"HR Director",trigger:"Any insider threat confirmed",contact:"Immediate — before any action"},{role:"Legal Counsel",trigger:"Any insider threat confirmed",contact:"Immediate — before any action"},{role:"CISO",trigger:"Insider threat identified",contact:"Immediate"}]},
+  {id:"IR-006",name:"DDoS / Service Disruption Response",severity:"high",category:"Availability",description:"Distributed Denial of Service causing service degradation or full outage.",
+   phases:{
+     prepare:{title:"Prepare",icon:"🛡",color:"#818cf8",actions:["Contract with DDoS mitigation provider (Cloudflare, Akamai, AWS Shield) BEFORE an attack","Implement rate limiting, geo-blocking, and bot management at CDN layer","Document attack surface: all internet-facing IPs, domains, and API endpoints","Define attack severity thresholds for escalation to mitigation provider","Test DDoS runbook annually with tabletop exercise"],queries:[]},
+     detect:{title:"Detect & Analyze",icon:"🔍",color:"#22d3ee",actions:["Identify attack type: volumetric (bandwidth), protocol (SYN flood), or application (HTTP flood)","Measure attack volume, peak BPS/PPS, and targeted IPs/ports","Identify source: single IP, botnet, or reflective amplification","Determine if DDoS is a smokescreen for simultaneous intrusion — common APT tactic"],
+      queries:["AzureDiagnostics | where Category == 'NetworkSecurityGroupFlowEvent'\n| summarize TotalPackets=sum(todouble(PacketsD2S_s)+todouble(PacketsS2D_s))\n  by bin(TimeGenerated,1m), DestinationIP_s\n| where TotalPackets > 100000 | sort by TotalPackets desc"]},
+     contain:{title:"Contain",icon:"🔒",color:"#f43f5e",actions:["Activate DDoS mitigation provider emergency escalation immediately","Enable scrubbing center routing to filter attack traffic","Implement rate limiting at CDN and WAF for application-layer attacks","Block source IP ranges at upstream provider for single-source attacks","Coordinate with upstream ISP for BGP blackholing if volumetric >10Gbps"],queries:[]},
+     eradicate:{title:"Eradicate",icon:"🗑",color:"#f59e0b",actions:["Implement permanent rate limiting improvements based on attack characteristics","Block all identified botnet C2 IP ranges at perimeter","Deploy improved bot detection and CAPTCHA for application layer","Close any reflected/amplified traffic sources (open DNS resolvers, NTP)"],queries:[]},
+     recover:{title:"Recover",icon:"✅",color:"#22c55e",actions:["Gradually restore services with DDoS protection in place — test under load first","Monitor for repeat attack and reconfigured attack vectors","File criminal complaint if attack source is identified","Update runbook with lessons learned"],queries:[]}
+   },
+   sla:"Detect 5m | Activate Mitigation 15m | Restore Service 1-4h",
+   escalation:[{role:"NOC / On-Call",trigger:"Any service degradation detected",contact:"Immediate"},{role:"DDoS Mitigation Provider",trigger:"Any volumetric attack",contact:"Immediate"},{role:"CEO / Comms Team",trigger:"Public-facing service down >1h",contact:"1 hour"}]},
+];
+
+const SEV = {
+  critical:{ bg:"rgba(239,68,68,0.1)", border:"rgba(239,68,68,0.3)", text:"#ef4444", dot:"#ef4444" },
+  high:    { bg:"rgba(249,115,22,0.1)",border:"rgba(249,115,22,0.3)",text:"#f97316",dot:"#f97316" },
+  medium:  { bg:"rgba(234,179,8,0.1)", border:"rgba(234,179,8,0.3)", text:"#eab308",dot:"#eab308" },
+  low:     { bg:"rgba(34,197,94,0.1)", border:"rgba(34,197,94,0.3)", text:"#22c55e",dot:"#22c55e" },
+};
+const DIFF = { Hard:SEV.critical, Medium:SEV.medium, Easy:SEV.low };
+
+const WRITING_TASKS = [
+  {id:"rca",label:"Root Cause Analysis",icon:"🔍",ph:"Incident timeline, affected systems, root cause hypothesis, contributing factors…"},
+  {id:"attack_path",label:"Attack Path Report",icon:"⚔️",ph:"Initial access method, persistence mechanism, tools used, lateral movement, objective…"},
+  {id:"incident",label:"Incident Summary",icon:"📋",ph:"Alert name, affected assets, observed behavior, current status, actions taken…"},
+  {id:"escalation",label:"Escalation Email",icon:"📧",ph:"Alert name, severity, investigation steps completed, decision or approval needed…"},
+  {id:"pir",label:"PIR / Post-Incident",icon:"📄",ph:"Timeline, root cause, what worked, gaps identified, recommended action items…"},
+  {id:"executive",label:"Executive Summary",icon:"👔",ph:"Technical details — AI converts to business language for C-level audience…"},
+  {id:"news",label:"Threat Intel Briefing",icon:"📰",ph:"Paste CVE advisory or news article — AI writes actionable team briefing…"},
+];
+
+async function callAI(pid, key, model, messages, system) {
+  if (!key) throw new Error("No API key set for this provider");
+  if (pid === "claude") {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST", headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01"},
+      body:JSON.stringify({ model, max_tokens:2000, system, messages })
+    });
+    const d = await r.json(); if (d.error) throw new Error(d.error.message);
+    return d.content?.[0]?.text || "";
+  }
+  if (pid === "openai") {
+    const r = await fetch("https://api.openai.com/v1/chat/completions", {
+      method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+      body:JSON.stringify({ model, max_tokens:2000, messages:[{role:"system",content:system},...messages] })
+    });
+    const d = await r.json(); if (d.error) throw new Error(d.error.message);
+    return d.choices?.[0]?.message?.content || "";
+  }
+  if (pid === "gemini") {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+key, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({ contents:[{parts:[{text:system+"\n\n"+messages.map(m=>m.role+": "+m.content).join("\n\n")}]}] })
+    });
+    const d = await r.json(); if (d.error) throw new Error(d.error.message);
+    return d.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  }
+  if (pid === "grok") {
+    const r = await fetch("https://api.x.ai/v1/chat/completions", {
+      method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+      body:JSON.stringify({ model, max_tokens:2000, messages:[{role:"system",content:system},...messages] })
+    });
+    const d = await r.json(); if (d.error) throw new Error(d.error.message);
+    return d.choices?.[0]?.message?.content || "";
+  }
+  throw new Error("Unknown provider");
+}
+
+function SevBadge({ sev, size="sm" }) {
+  const s = SEV[sev] || SEV.medium;
+  return (
+    <span style={{ background:s.bg, border:`1px solid ${s.border}`, color:s.text,
+      padding: size==="sm" ? "2px 8px" : "3px 10px", borderRadius:4, fontSize: size==="sm" ? 10 : 11,
+      fontWeight:600, letterSpacing:".05em", textTransform:"uppercase", fontFamily:"inherit",
+      display:"inline-flex", alignItems:"center", gap:4 }}>
+      <span style={{ width:5, height:5, borderRadius:"50%", background:s.dot, display:"inline-block" }}/>
+      {sev}
+    </span>
+  );
+}
+
+function CopyButton({ text }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button onClick={() => { navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+      style={{ background: copied ? "rgba(34,197,94,0.1)" : "rgba(255,255,255,0.04)",
+        border: `1px solid ${copied ? "rgba(34,197,94,0.4)" : "rgba(255,255,255,0.08)"}`,
+        color: copied ? "#22c55e" : "#64748b", padding:"4px 10px", borderRadius:5,
+        cursor:"pointer", fontSize:11, fontFamily:"inherit", transition:"all .2s",
+        display:"flex", alignItems:"center", gap:4 }}>
+      {copied ? "✓ Copied" : "Copy"}
+    </button>
+  );
+}
+
+function ChatBubbles({ messages, loading, endRef }) {
+  return (
+    <div style={{ flex:1, overflowY:"auto", padding:"8px 0", display:"flex", flexDirection:"column", gap:10 }}>
+      {messages.map((m, i) => (
+        <div key={i} style={{ display:"flex", justifyContent: m.role==="user" ? "flex-end" : "flex-start" }}>
+          <div style={{ maxWidth:"80%", padding:"10px 14px", borderRadius:10, fontSize:12, lineHeight:1.75,
+            background: m.role==="user" ? "rgba(59,130,246,0.12)" : "rgba(255,255,255,0.03)",
+            border: m.role==="user" ? "1px solid rgba(59,130,246,0.25)" : "1px solid rgba(255,255,255,0.06)",
+            color: m.role==="user" ? "#94b4d4" : "#8098b0", whiteSpace:"pre-wrap", fontFamily:"inherit",
+            borderBottomRightRadius: m.role==="user" ? 2 : 10, borderBottomLeftRadius: m.role==="assistant" ? 2 : 10,
+          }}>{m.content}</div>
+        </div>
+      ))}
+      {loading && (
+        <div style={{ display:"flex", gap:5, padding:"8px 14px", alignItems:"center" }}>
+          {[0,1,2].map(i => (
+            <div key={i} style={{ width:6, height:6, borderRadius:"50%", background:"#3b82f6",
+              animation:"bounce 1.2s ease-in-out infinite", animationDelay:`${i*0.15}s`, opacity:.7 }}/>
+          ))}
+        </div>
+      )}
+      <div ref={endRef}/>
+    </div>
+  );
+}
+
+function App() {
+  const [panel, setPanel] = useState("lookup");
+  const [keys, setKeys] = useState(() => { try { return JSON.parse(localStorage.getItem("soc_keys")||"{}"); } catch { return {}; } });
+  const [selProvider, setSelProvider] = useState("claude");
+  const [selModel, setSelModel] = useState("claude-sonnet-4-20250514");
+  const [showKeyPanel, setShowKeyPanel] = useState(false);
+  const [search, setSearch] = useState(""); const [catFilter, setCatFilter] = useState("All"); const [sevFilter, setSevFilter] = useState("All");
+  const [selectedAlert, setSelectedAlert] = useState(null); const [openSteps, setOpenSteps] = useState({}); const [qTabs, setQTabs] = useState({});
+  const [aiAlertInput, setAiAlertInput] = useState(""); const [aiAlertLoading, setAiAlertLoading] = useState(false); const [aiAlerts, setAiAlerts] = useState([]);
+  const [huntSearch, setHuntSearch] = useState(""); const [selectedHunt, setSelectedHunt] = useState(null); const [huntQTabs, setHuntQTabs] = useState({});
+  const [selectedIR, setSelectedIR] = useState(null); const [irPhase, setIrPhase] = useState("prepare");
+  const [aiIRInput, setAiIRInput] = useState(""); const [aiIRLoading, setAiIRLoading] = useState(false);
+  const [chatMsgs, setChatMsgs] = useState([{role:"assistant", content:"Welcome to SOC Intel Platform v5. I'm operating in L2/L3 analyst mode.\n\nI can assist with:\n• Alert investigation and triage guidance\n• MITRE ATT&CK technique analysis\n• Detection query generation (KQL, Splunk, SIGMA)\n• Incident response guidance\n• Threat intelligence correlation\n\nWhat are you working on?"}]);
+  const [chatInput, setChatInput] = useState(""); const [chatLoading, setChatLoading] = useState(false);
+  const chatEndRef = useRef(null);
+  const [wTask, setWTask] = useState("rca"); const [wContext, setWContext] = useState("");
+  const [wMsgs, setWMsgs] = useState([]); const [wInput, setWInput] = useState(""); const [wLoading, setWLoading] = useState(false);
+  const wEndRef = useRef(null);
+
+  useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior:"smooth" }); }, [chatMsgs, chatLoading]);
+  useEffect(() => { wEndRef.current?.scrollIntoView({ behavior:"smooth" }); }, [wMsgs, wLoading]);
+
+  const saveKey = (pid, key) => { const n = {...keys, [pid]:key}; setKeys(n); try { localStorage.setItem("soc_keys", JSON.stringify(n)); } catch {} };
+  const curKey = keys[selProvider] || "";
+  const curProv = PROVIDERS.find(p => p.id===selProvider);
+  const doAI = async (messages, system) => callAI(selProvider, curKey, selModel, messages, system);
+
+  const allAlerts = [...ALERTS, ...aiAlerts];
+  const cats = ["All", ...new Set(allAlerts.map(a => a.category))];
+  const filtered = allAlerts.filter(a => {
+    const q = search.toLowerCase();
+    const match = !q || a.name.toLowerCase().includes(q) || a.tags?.join(" ").includes(q) || a.mitre?.includes(q) || a.description?.toLowerCase().includes(q);
+    return match && (catFilter==="All" || a.category===catFilter) && (sevFilter==="All" || a.severity===sevFilter);
+  });
+  const filteredHunts = HUNTS.filter(h => { const q = huntSearch.toLowerCase(); return !q || h.name.toLowerCase().includes(q) || h.hypothesis.toLowerCase().includes(q) || h.mitre.includes(q); });
+
+  async function sendChat() {
+    if (!chatInput.trim() || chatLoading) return;
+    const msg = chatInput.trim(); setChatInput(""); setChatLoading(true);
+    const newMsgs = [...chatMsgs, { role:"user", content:msg }]; setChatMsgs(newMsgs);
+    try {
+      const sys = "You are a senior SOC analyst (L3) specializing in DFIR, threat hunting, and incident response. Be technically precise, reference MITRE ATT&CK techniques by ID, suggest specific KQL/Splunk queries when relevant.";
+      const resp = await doAI(newMsgs.map(m => ({ role: m.role==="assistant"?"assistant":"user", content: String(m.content||"") })), sys);
+      setChatMsgs(prev => [...prev, { role:"assistant", content:resp }]);
+    } catch(e) { setChatMsgs(prev => [...prev, { role:"assistant", content:"⚠️ API error: " + e.message + "\n\nCheck your API key in the header." }]); }
+    setChatLoading(false);
+  }
+
+  async function sendWriting(override) {
+    const content = override || wInput.trim();
+    if (!content && !wContext.trim()) return;
+    const msg = content || `Task: ${WRITING_TASKS.find(t=>t.id===wTask)?.label}\n\nContext:\n${wContext}`;
+    if (!override) setWInput("");
+    setWLoading(true);
+    const newMsgs = [...wMsgs, { role:"user", content:msg }]; setWMsgs(newMsgs);
+    try {
+      const sys = "You are an expert SOC writing assistant. Produce professional, structured security documentation. For RCA use 5-Whys methodology. For executive summaries eliminate jargon and focus on business impact. For PIR include timeline, root cause, lessons learned, and action items with owners and due dates.";
+      const resp = await doAI(newMsgs.map(m => ({ role: m.role==="assistant"?"assistant":"user", content: String(m.content||"") })), sys);
+      setWMsgs(prev => [...prev, { role:"assistant", content:resp }]);
+    } catch(e) { setWMsgs(prev => [...prev, { role:"assistant", content:"⚠️ Error: " + e.message }]); }
+    setWLoading(false);
+  }
+
+  async function generateAlert() {
+    if (!aiAlertInput.trim()) return;
+    setAiAlertLoading(true);
+    const prompt = `Generate a SOC alert playbook for: "${aiAlertInput}"\n\nReturn ONLY valid JSON (no markdown, no extra text):\n{"id":"SOC-AI-001","name":"Alert Name","severity":"high","category":"Identity","source":"source","mitre":"T1234","tags":["tag"],"description":"description","steps":[{"n":1,"title":"Step","detail":"Why","cmds":{"KQL":"query"}}],"containment":["action"],"escalate":["criteria"],"fp":["fp"],"sla":"Ack Xm | Investigate Yh | Resolve Zh"}`;
+    try {
+      const resp = await doAI([{ role:"user", content:prompt }], "You are a SOC engineer. Return only valid JSON, no markdown fences, no extra text.");
+      const clean = resp.replace(/```json\n?|```\n?/g, "").trim();
+      const parsed = JSON.parse(clean);
+      parsed.id = `SOC-AI-${Date.now()}`; parsed.ai_generated = true;
+      setAiAlerts(prev => [...prev, parsed]);
+      setSelectedAlert(parsed); setPanel("lookup"); setAiAlertInput("");
+    } catch(e) { alert("AI generation failed. Try a more specific description and ensure your API key is set."); }
+    setAiAlertLoading(false);
+  }
+
+  async function generateIR() {
+    if (!aiIRInput.trim()) return;
+    setAiIRLoading(true);
+    try {
+      const sys = "You are an experienced incident responder with 15 years of enterprise IR experience. Generate detailed, actionable NIST-aligned IR playbooks.";
+      const resp = await doAI([{ role:"user", content:`Create a detailed NIST SP 800-61 IR playbook for: "${aiIRInput}". Include all 5 phases (Prepare, Detect & Analyze, Contain, Eradicate, Recover) with 6-8 specific actionable items per phase. Include KQL/Splunk queries and escalation triggers.` }], sys);
+      setChatMsgs(prev => [...prev, { role:"assistant", content:`## 📋 Generated IR Playbook: ${aiIRInput}\n\n${resp}` }]);
+      setPanel("chat"); setAiIRInput("");
+    } catch(e) { alert("Generation failed: " + e.message); }
+    setAiIRLoading(false);
+  }
+
+  const NAV = [
+    { id:"lookup", icon:"⊕", label:"Alert Lookup",      desc:`${allAlerts.length} playbooks` },
+    { id:"hunt",   icon:"◈", label:"Threat Hunting",     desc:`${HUNTS.length} scenarios` },
+    { id:"ir",     icon:"⚡", label:"Incident Response", desc:`${IR_PLAYBOOKS.length} playbooks` },
+    { id:"chat",   icon:"◎", label:"AI Chat",            desc:"L3 analyst" },
+    { id:"writing",icon:"✦", label:"Writing Assistant",  desc:"7 task types" },
+  ];
+
+  return (
+    <div style={{ display:"flex", flexDirection:"column", height:"100vh", background:"var(--bg)", fontFamily:"'Plus Jakarta Sans',sans-serif", color:"var(--text)", overflow:"hidden" }}>
+      {/* TOPBAR */}
+      <div style={{ height:52, borderBottom:"1px solid var(--border)", display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 20px", flexShrink:0, background:"rgba(6,9,16,0.95)", backdropFilter:"blur(10px)", zIndex:10 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+            <div style={{ width:28, height:28, borderRadius:7, background:"rgba(59,130,246,0.15)", border:"1px solid rgba(59,130,246,0.3)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14 }}>⚡</div>
+            <div>
+              <div style={{ fontSize:13, fontWeight:700, color:"var(--text)", letterSpacing:".02em" }}>SOC Intel</div>
+              <div style={{ fontSize:10, color:"var(--text3)", letterSpacing:".05em", lineHeight:1 }}>SECURITY OPERATIONS</div>
+            </div>
+          </div>
+          <div style={{ width:1, height:28, background:"var(--border)", margin:"0 4px" }}/>
+          <div style={{ display:"flex", gap:16 }}>
+            {[{label:"Alerts",value:allAlerts.length,color:"#60a5fa"},{label:"Hunts",value:HUNTS.length,color:"#34d399"},{label:"IR Playbooks",value:IR_PLAYBOOKS.length,color:"#a78bfa"}].map(s => (
+              <div key={s.label} style={{ display:"flex", alignItems:"center", gap:5 }}>
+                <span style={{ fontSize:13, fontWeight:700, color:s.color }}>{s.value}</span>
+                <span style={{ fontSize:11, color:"var(--text3)" }}>{s.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ display:"flex", gap:8, alignItems:"center" }}>
+          <div style={{ display:"flex", gap:3, background:"var(--surface2)", border:"1px solid var(--border)", borderRadius:8, padding:"3px" }}>
+            {PROVIDERS.map(p => (
+              <button key={p.id} onClick={() => { setSelProvider(p.id); setSelModel(p.models[0]); }}
+                style={{ padding:"4px 10px", borderRadius:6, border:"none", cursor:"pointer", fontSize:11, fontWeight:500, transition:"all .15s", fontFamily:"inherit", position:"relative",
+                  background: selProvider===p.id ? p.color+"20" : "transparent",
+                  color: selProvider===p.id ? p.color : "var(--text3)",
+                  outline: selProvider===p.id ? "1px solid "+p.color+"40" : "none" }}>
+                {p.icon} {p.name}
+                {keys[p.id] && <span style={{ position:"absolute", top:1, right:1, width:5, height:5, borderRadius:"50%", background:"#22c55e" }}/>}
+              </button>
+            ))}
+          </div>
+          <select className="btn-ghost" value={selModel} onChange={e => setSelModel(e.target.value)}
+            style={{ fontSize:11, padding:"5px 10px", background:"var(--surface2)", color:"var(--text2)", cursor:"pointer", width:190, border:"1px solid var(--border)", borderRadius:6, fontFamily:"inherit" }}>
+            {(PROVIDERS.find(p=>p.id===selProvider)?.models||[]).map(m => <option key={m}>{m}</option>)}
+          </select>
+          <button onClick={() => setShowKeyPanel(p => !p)} className="btn-ghost"
+            style={{ fontSize:12, display:"flex", alignItems:"center", gap:6, color: curKey ? "#34d399" : "#f97316", borderColor: curKey ? "rgba(52,211,153,0.3)" : "rgba(249,115,22,0.3)" }}>
+            <span style={{ width:6, height:6, borderRadius:"50%", background: curKey ? "#34d399" : "#f97316", display:"inline-block", animation: curKey ? "none" : "pulse 2s infinite" }}/>
+            {curKey ? curProv?.name+" ✓" : "Set API Keys"}
+          </button>
+        </div>
+      </div>
+
+      {/* API KEYS PANEL */}
+      {showKeyPanel && (
+        <div style={{ background:"var(--surface)", borderBottom:"1px solid var(--border)", padding:"12px 20px", display:"flex", gap:14, alignItems:"center", flexWrap:"wrap", zIndex:15 }}>
+          {PROVIDERS.map(p => (
+            <div key={p.id} style={{ display:"flex", alignItems:"center", gap:8, flex:"1 1 220px" }}>
+              <span style={{ fontSize:11, color:p.color, fontWeight:600, width:68, flexShrink:0 }}>{p.icon} {p.name}</span>
+              <input className="inp" type="password" placeholder={p.company+" API key…"}
+                defaultValue={keys[p.id]||""}
+                onBlur={e => { if (e.target.value !== (keys[p.id]||"")) saveKey(p.id, e.target.value); }}
+                onKeyDown={e => { if(e.key==="Enter") { saveKey(p.id, e.target.value); e.target.blur(); } }}
+                style={{ fontSize:11, padding:"6px 10px", flex:1 }}/>
+              {keys[p.id] && <span style={{ fontSize:10, color:"#22c55e", flexShrink:0 }}>✓</span>}
+            </div>
+          ))}
+          <button className="btn-ghost" onClick={() => setShowKeyPanel(false)} style={{ fontSize:11 }}>✕ Close</button>
+        </div>
+      )}
+
+      <div style={{ display:"flex", flex:1, overflow:"hidden" }}>
+        {/* SIDEBAR */}
+        <div style={{ width:200, borderRight:"1px solid var(--border)", padding:"16px 10px", display:"flex", flexDirection:"column", gap:2, flexShrink:0, background:"rgba(6,9,16,0.6)" }}>
+          <div style={{ padding:"0 4px 10px", fontSize:10, fontWeight:600, letterSpacing:".1em", color:"var(--text3)", textTransform:"uppercase" }}>Navigation</div>
+          {NAV.map(n => (
+            <button key={n.id} className={`nav-btn ${panel===n.id?"active":""}`} onClick={() => setPanel(n.id)}>
+              <span className="nav-icon">{n.icon}</span>
+              <span style={{ display:"flex", flexDirection:"column", lineHeight:1.2 }}>
+                <span style={{ fontSize:13, fontWeight:500 }}>{n.label}</span>
+                <span style={{ fontSize:10, color: panel===n.id ? "rgba(96,165,250,0.7)" : "var(--text3)", marginTop:1 }}>{n.desc}</span>
+              </span>
+            </button>
+          ))}
+          <div style={{ flex:1 }}/>
+          <div style={{ borderTop:"1px solid var(--border)", padding:"12px 4px 0" }}>
+            <div className="section-label" style={{ marginBottom:10 }}>Alert Breakdown</div>
+            {["critical","high","medium","low"].map(s => {
+              const count = allAlerts.filter(a => a.severity===s).length;
+              const st = SEV[s];
+              return (
+                <div key={s} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"4px 0", fontSize:11 }}>
+                  <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+                    <span style={{ width:6, height:6, borderRadius:"50%", background:st.dot, display:"inline-block" }}/>
+                    <span style={{ color:"var(--text3)", textTransform:"capitalize" }}>{s}</span>
+                  </div>
+                  <span style={{ color:st.text, fontWeight:600, fontSize:12 }}>{count}</span>
+                </div>
+              );
+            })}
+            {aiAlerts.length > 0 && (
+              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"4px 0", fontSize:11, borderTop:"1px solid var(--border)", marginTop:4, paddingTop:8 }}>
+                <span style={{ color:"var(--text3)" }}>✦ AI Generated</span>
+                <span style={{ color:"#a78bfa", fontWeight:600 }}>{aiAlerts.length}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* CONTENT AREA */}
+        <div style={{ flex:1, overflow:"auto", padding:"20px 24px" }}>
+
+          {/* ALERT LOOKUP */}
+          {panel === "lookup" && (
+            <div style={{ animation:"fadeIn .25s ease" }}>
+              <div style={{ display:"flex", gap:10, marginBottom:16, alignItems:"center" }}>
+                <div style={{ flex:1, position:"relative" }}>
+                  <span style={{ position:"absolute", left:12, top:"50%", transform:"translateY(-50%)", color:"var(--text3)", fontSize:14, pointerEvents:"none" }}>⊕</span>
+                  <input className="inp" placeholder="Search alerts, MITRE IDs, tags, keywords…" style={{ paddingLeft:34 }} value={search} onChange={e => setSearch(e.target.value)} />
+                </div>
+                <select className="inp" value={catFilter} onChange={e => { setCatFilter(e.target.value); setSelectedAlert(null); }} style={{ width:140 }}>
+                  {cats.map(c => <option key={c}>{c}</option>)}
+                </select>
+                <select className="inp" value={sevFilter} onChange={e => { setSevFilter(e.target.value); setSelectedAlert(null); }} style={{ width:130 }}>
+                  {["All","critical","high","medium","low"].map(s => <option key={s}>{s}</option>)}
+                </select>
+              </div>
+
+              <div className="card" style={{ marginBottom:16, borderColor:"rgba(59,130,246,0.15)" }}>
+                <div style={{ display:"flex", gap:12, alignItems:"flex-start" }}>
+                  <div style={{ width:36, height:36, borderRadius:8, background:"rgba(59,130,246,0.1)", border:"1px solid rgba(59,130,246,0.2)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, flexShrink:0 }}>⚡</div>
+                  <div style={{ flex:1 }}>
+                    <div style={{ fontSize:13, fontWeight:600, color:"var(--text)", marginBottom:3 }}>AI Playbook Generator</div>
+                    <div style={{ fontSize:12, color:"var(--text3)", marginBottom:10 }}>Describe any alert type — AI generates a complete playbook with investigation steps, queries, and containment actions.</div>
+                    <div style={{ display:"flex", gap:8 }}>
+                      <input className="inp" style={{ flex:1, fontSize:12 }} placeholder="e.g. Azure AD token theft, Kubernetes container escape, Cobalt Strike beacon…"
+                        value={aiAlertInput} onChange={e => setAiAlertInput(e.target.value)} onKeyDown={e => e.key==="Enter" && generateAlert()} />
+                      <button className="btn-primary" onClick={generateAlert} disabled={!aiAlertInput.trim()||aiAlertLoading||!curKey}>
+                        {aiAlertLoading ? "Generating…" : "⚡ Generate"}
+                      </button>
+                    </div>
+                    {!curKey && <div style={{ fontSize:11, color:"#f97316", marginTop:6, display:"flex", alignItems:"center", gap:5 }}>⚠ Connect your API key to enable AI generation</div>}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display:"flex", gap:16 }}>
+                <div style={{ width:300, flexShrink:0 }}>
+                  <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
+                    <div className="section-label" style={{ margin:0 }}>Playbooks</div>
+                    <span style={{ fontSize:11, color:"var(--text3)" }}>{filtered.length} of {allAlerts.length}</span>
+                  </div>
+                  {filtered.map(a => (
+                    <div key={a.id} className={`alert-row ${selectedAlert?.id===a.id?"selected":""}`} onClick={() => { setSelectedAlert(a); setOpenSteps({}); setQTabs({}); }}>
+                      <div style={{ flex:1, minWidth:0 }}>
+                        <div style={{ fontSize:13, fontWeight:500, color:"var(--text)", marginBottom:3, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{a.name}</div>
+                        <div style={{ display:"flex", gap:8, alignItems:"center" }}>
+                          <span style={{ fontSize:11, color:"var(--text3)", fontFamily:"'JetBrains Mono',monospace" }}>{a.id}</span>
+                          <span style={{ fontSize:11, color:"var(--text3)" }}>{a.category}</span>
+                          {a.ai_generated && <span style={{ fontSize:10, color:"#a78bfa", background:"rgba(167,139,250,0.1)", border:"1px solid rgba(167,139,250,0.2)", padding:"1px 5px", borderRadius:4 }}>AI</span>}
+                        </div>
+                      </div>
+                      <SevBadge sev={a.severity}/>
+                    </div>
+                  ))}
+                  {filtered.length === 0 && <div style={{ padding:"30px 16px", textAlign:"center", color:"var(--text3)", fontSize:13 }}>No alerts match your filters</div>}
+                </div>
+
+                {selectedAlert ? (
+                  <div style={{ flex:1, minWidth:0, animation:"fadeIn .2s ease" }}>
+                    <div className="card" style={{ marginBottom:12 }}>
+                      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:12 }}>
+                        <div>
+                          <div style={{ fontSize:18, fontWeight:700, color:"var(--text)", marginBottom:6, letterSpacing:"-.02em" }}>{selectedAlert.name}</div>
+                          <div style={{ display:"flex", gap:8, flexWrap:"wrap", alignItems:"center" }}>
+                            <SevBadge sev={selectedAlert.severity} size="md"/>
+                            <span style={{ fontSize:12, color:"var(--text3)", background:"var(--surface2)", border:"1px solid var(--border)", padding:"2px 8px", borderRadius:5, fontFamily:"'JetBrains Mono',monospace" }}>{selectedAlert.id}</span>
+                            <span style={{ fontSize:12, color:"var(--text3)", background:"var(--surface2)", border:"1px solid var(--border)", padding:"2px 8px", borderRadius:5, fontFamily:"'JetBrains Mono',monospace" }}>{selectedAlert.mitre}</span>
+                            <span style={{ fontSize:12, color:"var(--text3)" }}>{selectedAlert.source}</span>
+                          </div>
+                        </div>
+                        <button className="btn-ghost" onClick={() => setSelectedAlert(null)} style={{ fontSize:12 }}>✕ Close</button>
+                      </div>
+                      <div style={{ fontSize:13, color:"var(--text2)", lineHeight:1.7, marginBottom:10 }}>{selectedAlert.description}</div>
+                      <div style={{ display:"flex", gap:4, flexWrap:"wrap" }}>
+                        {selectedAlert.tags?.map(t => <span key={t} className="tag-chip">{t}</span>)}
+                      </div>
+                      <div style={{ marginTop:12, paddingTop:12, borderTop:"1px solid var(--border)", fontSize:11, color:"var(--text3)" }}>
+                        <span style={{ color:"var(--accent)", fontWeight:500 }}>SLA: </span>{selectedAlert.sla}
+                      </div>
+                    </div>
+                    <div className="section-label" style={{ marginBottom:10 }}>Investigation Steps</div>
+                    {selectedAlert.steps?.map((step, si) => {
+                      const isOpen = openSteps[si] !== false;
+                      const platforms = Object.keys(step.cmds || {});
+                      const cur = qTabs[`${selectedAlert.id}-${si}`] || platforms[0];
+                      return (
+                        <div key={si} className="step-item">
+                          <div className="step-header" onClick={() => setOpenSteps(p => ({ ...p, [si]:!isOpen }))}>
+                            <span className="step-num">{String(step.n).padStart(2,"0")}</span>
+                            <span style={{ fontSize:13, fontWeight:500, color:"var(--text)", flex:1 }}>{step.title}</span>
+                            <span style={{ color:"var(--text3)", fontSize:11, transition:"transform .2s", display:"inline-block", transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }}>▼</span>
+                          </div>
+                          {isOpen && (
+                            <div style={{ padding:"14px 16px", borderTop:"1px solid var(--border)", animation:"fadeIn .15s ease" }}>
+                              <div style={{ fontSize:13, color:"var(--text2)", lineHeight:1.7, marginBottom:12 }}>{step.detail}</div>
+                              {platforms.length > 0 && (
+                                <>
+                                  <div style={{ display:"flex", borderBottom:"1px solid var(--border)", marginBottom:10 }}>
+                                    {platforms.map(p => (
+                                      <button key={p} className={`tab ${cur===p?"active":""}`}
+                                        onClick={() => setQTabs(prev => ({ ...prev, [`${selectedAlert.id}-${si}`]:p }))}>{p}</button>
+                                    ))}
+                                    <div style={{ flex:1 }}/>
+                                    <div style={{ padding:"4px 0" }}><CopyButton text={step.cmds[cur]}/></div>
+                                  </div>
+                                  <div className="code-block">{step.cmds[cur]}</div>
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginTop:12 }}>
+                      <div className="card card-sm">
+                        <div style={{ fontSize:11, fontWeight:600, letterSpacing:".08em", color:"#ef4444", textTransform:"uppercase", marginBottom:10, display:"flex", alignItems:"center", gap:5 }}>🔒 Containment Actions</div>
+                        {selectedAlert.containment?.map((c, i) => (
+                          <div key={i} style={{ fontSize:12, color:"var(--text2)", padding:"6px 0", borderBottom:"1px solid var(--border)", display:"flex", gap:8, lineHeight:1.5 }}>
+                            <span style={{ color:"var(--text3)", flexShrink:0 }}>→</span>{c}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="card card-sm">
+                        <div style={{ fontSize:11, fontWeight:600, letterSpacing:".08em", color:"#f97316", textTransform:"uppercase", marginBottom:10 }}>⬆ Escalation Triggers</div>
+                        {selectedAlert.escalate?.map((e, i) => <div key={i} style={{ fontSize:12, color:"var(--text2)", padding:"6px 0", borderBottom:"1px solid var(--border)", lineHeight:1.5 }}>{e}</div>)}
+                        <div style={{ marginTop:8, padding:"6px 0" }}>
+                          <div style={{ fontSize:11, fontWeight:600, letterSpacing:".08em", color:"#22c55e", textTransform:"uppercase", marginBottom:6 }}>Known False Positives</div>
+                          {selectedAlert.fp?.map((f, i) => <div key={i} style={{ fontSize:12, color:"var(--text3)", padding:"3px 0", lineHeight:1.5 }}>✓ {f}</div>)}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:12 }}>
+                    <div style={{ width:56, height:56, borderRadius:14, background:"var(--surface2)", border:"1px solid var(--border)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:24 }}>⊕</div>
+                    <div style={{ fontSize:14, color:"var(--text3)", fontWeight:500 }}>Select an alert to view its playbook</div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* THREAT HUNTING */}
+          {panel === "hunt" && (
+            <div style={{ animation:"fadeIn .25s ease" }}>
+              <div style={{ marginBottom:16 }}>
+                <input className="inp" placeholder="Search hunt scenarios, MITRE techniques, hypotheses…" value={huntSearch} onChange={e => setHuntSearch(e.target.value)} />
+              </div>
+              <div style={{ display:"flex", gap:16 }}>
+                <div style={{ width:260, flexShrink:0 }}>
+                  <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
+                    <div className="section-label" style={{ margin:0 }}>Hunt Scenarios</div>
+                    <span style={{ fontSize:11, color:"var(--text3)" }}>{filteredHunts.length} total</span>
+                  </div>
+                  {filteredHunts.map(h => {
+                    const ds = DIFF[h.difficulty] || DIFF.Medium;
+                    return (
+                      <div key={h.id} className={`alert-row ${selectedHunt?.id===h.id?"selected":""}`} onClick={() => { setSelectedHunt(h); setHuntQTabs({}); }}>
+                        <div style={{ flex:1, minWidth:0 }}>
+                          <div style={{ fontSize:13, fontWeight:500, color:"var(--text)", marginBottom:4, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{h.name}</div>
+                          <div style={{ display:"flex", gap:8 }}>
+                            <span style={{ fontSize:11, color:"var(--text3)", fontFamily:"'JetBrains Mono',monospace" }}>{h.mitre}</span>
+                            <span style={{ fontSize:11, color:"var(--text3)" }}>{h.category}</span>
+                          </div>
+                        </div>
+                        <span style={{ background:ds.bg, border:`1px solid ${ds.border}`, color:ds.text, padding:"2px 8px", borderRadius:4, fontSize:10, fontWeight:600, letterSpacing:".05em", textTransform:"uppercase", flexShrink:0 }}>{h.difficulty}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {selectedHunt ? (
+                  <div style={{ flex:1, animation:"fadeIn .2s ease" }}>
+                    <div className="card" style={{ marginBottom:12 }}>
+                      <div style={{ display:"flex", justifyContent:"space-between", marginBottom:12 }}>
+                        <div>
+                          <div style={{ fontSize:18, fontWeight:700, color:"var(--text)", marginBottom:6, letterSpacing:"-.02em" }}>{selectedHunt.name}</div>
+                          <div style={{ display:"flex", gap:8 }}>
+                            <span style={{ fontSize:12, color:"var(--text3)", background:"var(--surface2)", border:"1px solid var(--border)", padding:"2px 8px", borderRadius:5, fontFamily:"'JetBrains Mono',monospace" }}>{selectedHunt.mitre}</span>
+                            <span style={{ fontSize:12, color:"var(--text3)" }}>{selectedHunt.category}</span>
+                            <span style={{ background:DIFF[selectedHunt.difficulty]?.bg, border:`1px solid ${DIFF[selectedHunt.difficulty]?.border}`, color:DIFF[selectedHunt.difficulty]?.text, fontSize:11, fontWeight:600, textTransform:"uppercase", padding:"2px 8px", borderRadius:4 }}>{selectedHunt.difficulty}</span>
+                          </div>
+                        </div>
+                        <button className="btn-ghost" onClick={() => setSelectedHunt(null)}>✕ Close</button>
+                      </div>
+                      <div style={{ marginBottom:12, padding:12, background:"rgba(59,130,246,0.05)", borderRadius:8, border:"1px solid rgba(59,130,246,0.15)" }}>
+                        <div style={{ fontSize:11, fontWeight:600, letterSpacing:".08em", color:"#60a5fa", textTransform:"uppercase", marginBottom:5 }}>Hunt Hypothesis</div>
+                        <div style={{ fontSize:13, color:"var(--text)", lineHeight:1.7 }}>{selectedHunt.hypothesis}</div>
+                      </div>
+                      <div style={{ fontSize:13, color:"var(--text3)", lineHeight:1.7 }}>
+                        <span style={{ fontWeight:600, color:"var(--text2)" }}>Why hunt this: </span>{selectedHunt.why}
+                      </div>
+                    </div>
+                    <div className="section-label" style={{ marginBottom:10 }}>Detection Queries</div>
+                    <div className="card" style={{ marginBottom:12 }}>
+                      <div style={{ display:"flex", borderBottom:"1px solid var(--border)", marginBottom:12 }}>
+                        {Object.keys(selectedHunt.queries||{}).map(p => (
+                          <button key={p} className={`tab ${(huntQTabs[selectedHunt.id]||Object.keys(selectedHunt.queries)[0])===p?"active":""}`}
+                            onClick={() => setHuntQTabs(prev => ({ ...prev, [selectedHunt.id]:p }))}>{p}</button>
+                        ))}
+                        <div style={{ flex:1 }}/>
+                        <div style={{ padding:"4px 0" }}>
+                          <CopyButton text={selectedHunt.queries[huntQTabs[selectedHunt.id]||Object.keys(selectedHunt.queries)[0]]}/>
+                        </div>
+                      </div>
+                      <div className="code-block">{selectedHunt.queries[huntQTabs[selectedHunt.id]||Object.keys(selectedHunt.queries)[0]]}</div>
+                    </div>
+                    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
+                      <div className="card card-sm">
+                        <div style={{ fontSize:11, fontWeight:600, letterSpacing:".08em", color:"#f97316", textTransform:"uppercase", marginBottom:10 }}>IOCs to Identify</div>
+                        {selectedHunt.iocs?.map((ioc, i) => (
+                          <div key={i} style={{ fontSize:12, color:"var(--text2)", padding:"6px 0", borderBottom:"1px solid var(--border)", display:"flex", gap:8 }}>
+                            <span style={{ color:"var(--accent)", flexShrink:0, fontFamily:"'JetBrains Mono',monospace" }}>◆</span>{ioc}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="card card-sm">
+                        <div style={{ fontSize:11, fontWeight:600, letterSpacing:".08em", color:"#22c55e", textTransform:"uppercase", marginBottom:10 }}>Known False Positives</div>
+                        {selectedHunt.fp?.map((f, i) => (
+                          <div key={i} style={{ fontSize:12, color:"var(--text2)", padding:"6px 0", borderBottom:"1px solid var(--border)", display:"flex", gap:8 }}>
+                            <span style={{ color:"#22c55e", flexShrink:0 }}>✓</span>{f}
+                          </div>
+                        ))}
+                        <div style={{ marginTop:10, fontSize:11, color:"var(--text3)" }}>Target SLA: <span style={{ color:"#60a5fa" }}>{selectedHunt.sla}</span></div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:12 }}>
+                    <div style={{ width:56, height:56, borderRadius:14, background:"var(--surface2)", border:"1px solid var(--border)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:24 }}>◈</div>
+                    <div style={{ fontSize:14, color:"var(--text3)", fontWeight:500 }}>Select a hunt scenario to begin</div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* INCIDENT RESPONSE */}
+          {panel === "ir" && (
+            <div style={{ animation:"fadeIn .25s ease" }}>
+              <div className="card" style={{ marginBottom:16, borderColor:"rgba(167,139,250,0.2)" }}>
+                <div style={{ display:"flex", gap:12, alignItems:"flex-start" }}>
+                  <div style={{ width:36, height:36, borderRadius:8, background:"rgba(167,139,250,0.1)", border:"1px solid rgba(167,139,250,0.25)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, flexShrink:0 }}>⚡</div>
+                  <div style={{ flex:1 }}>
+                    <div style={{ fontSize:13, fontWeight:600, color:"var(--text)", marginBottom:3 }}>AI IR Playbook Generator</div>
+                    <div style={{ fontSize:12, color:"var(--text3)", marginBottom:10 }}>Generate a complete NIST-aligned playbook — Prepare → Detect → Contain → Eradicate → Recover.</div>
+                    <div style={{ display:"flex", gap:8 }}>
+                      <input className="inp" style={{ flex:1, fontSize:12 }} placeholder="e.g. Supply chain compromise, Cloud account takeover, Active Directory golden ticket…"
+                        value={aiIRInput} onChange={e => setAiIRInput(e.target.value)} onKeyDown={e => e.key==="Enter" && generateIR()} />
+                      <button className="btn-primary" onClick={generateIR} disabled={!aiIRInput.trim()||aiIRLoading||!curKey}
+                        style={{ borderColor:"rgba(167,139,250,0.35)", color:"#a78bfa", background:"rgba(167,139,250,0.1)" }}>
+                        {aiIRLoading ? "Generating…" : "⚡ Generate → AI Chat"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ display:"flex", gap:16 }}>
+                <div style={{ width:240, flexShrink:0 }}>
+                  <div className="section-label" style={{ marginBottom:10 }}>NIST IR Playbooks</div>
+                  {IR_PLAYBOOKS.map(p => (
+                    <div key={p.id} className={`alert-row ${selectedIR?.id===p.id?"selected":""}`} onClick={() => { setSelectedIR(p); setIrPhase("prepare"); }}>
+                      <div style={{ flex:1 }}>
+                        <div style={{ fontSize:13, fontWeight:500, color:"var(--text)", marginBottom:4 }}>{p.name}</div>
+                        <div style={{ display:"flex", gap:6, alignItems:"center" }}>
+                          <SevBadge sev={p.severity}/>
+                          <span style={{ fontSize:11, color:"var(--text3)" }}>{p.category}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {selectedIR ? (
+                  <div style={{ flex:1, animation:"fadeIn .2s ease" }}>
+                    <div className="card" style={{ marginBottom:14 }}>
+                      <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
+                        <div>
+                          <div style={{ fontSize:18, fontWeight:700, color:"var(--text)", marginBottom:5, letterSpacing:"-.02em" }}>{selectedIR.name}</div>
+                          <div style={{ fontSize:13, color:"var(--text2)" }}>{selectedIR.description}</div>
+                        </div>
+                        <button className="btn-ghost" onClick={() => setSelectedIR(null)}>✕ Close</button>
+                      </div>
+                      <div style={{ marginTop:10, fontSize:11, color:"var(--text3)" }}>SLA: <span style={{ color:"#60a5fa" }}>{selectedIR.sla}</span></div>
+                    </div>
+                    <div style={{ display:"flex", gap:6, marginBottom:14, overflowX:"auto", paddingBottom:2 }}>
+                      {Object.entries(selectedIR.phases).map(([key, ph]) => (
+                        <button key={key} className="phase-tab" onClick={() => setIrPhase(key)}
+                          style={{ background: irPhase===key ? `${ph.color}18` : "transparent", border: irPhase===key ? `1px solid ${ph.color}40` : "1px solid var(--border)", color: irPhase===key ? ph.color : "var(--text3)" }}>
+                          {ph.icon} {ph.title}
+                        </button>
+                      ))}
+                    </div>
+                    {(() => {
+                      const ph = selectedIR.phases[irPhase];
+                      if (!ph) return null;
+                      return (
+                        <div style={{ animation:"fadeIn .2s ease" }}>
+                          <div className="card" style={{ marginBottom:12, borderColor:`${ph.color}25` }}>
+                            <div style={{ fontSize:11, fontWeight:600, letterSpacing:".08em", color:ph.color, textTransform:"uppercase", marginBottom:12, display:"flex", alignItems:"center", gap:6 }}>
+                              {ph.icon} {ph.title} — Required Actions
+                            </div>
+                            {ph.actions.map((a, i) => (
+                              <div key={i} style={{ fontSize:13, color:"var(--text)", padding:"8px 0", borderBottom:"1px solid var(--border)", lineHeight:1.6, display:"flex", gap:10 }}>
+                                <span style={{ color:ph.color, fontSize:11, fontFamily:"'JetBrains Mono',monospace", fontWeight:700, flexShrink:0, minWidth:20, paddingTop:2 }}>{String(i+1).padStart(2,"0")}</span>
+                                <span style={{ color:"var(--text2)" }}>{a}</span>
+                              </div>
+                            ))}
+                          </div>
+                          {ph.queries && ph.queries.length > 0 && (
+                            <div className="card" style={{ marginBottom:12 }}>
+                              <div style={{ fontSize:11, fontWeight:600, letterSpacing:".08em", color:"#22d3ee", textTransform:"uppercase", marginBottom:12 }}>Detection Queries</div>
+                              {ph.queries.map((q, i) => (
+                                <div key={i} style={{ marginBottom:10 }}>
+                                  <div style={{ display:"flex", justifyContent:"flex-end", marginBottom:6 }}><CopyButton text={q}/></div>
+                                  <div className="code-block">{q}</div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
+                    <div className="card">
+                      <div style={{ fontSize:11, fontWeight:600, letterSpacing:".08em", color:"#f97316", textTransform:"uppercase", marginBottom:12 }}>Escalation Matrix</div>
+                      <div style={{ borderRadius:7, overflow:"hidden", border:"1px solid var(--border)" }}>
+                        <div style={{ display:"grid", gridTemplateColumns:"1fr 2fr 130px", background:"rgba(255,255,255,0.03)", borderBottom:"1px solid var(--border)" }}>
+                          {["Role","Trigger Condition","Contact Time"].map(h => (
+                            <div key={h} style={{ padding:"8px 12px", fontSize:11, fontWeight:600, letterSpacing:".06em", color:"var(--text3)", textTransform:"uppercase" }}>{h}</div>
+                          ))}
+                        </div>
+                        {selectedIR.escalation?.map((e, i) => (
+                          <div key={i} style={{ display:"grid", gridTemplateColumns:"1fr 2fr 130px", borderBottom: i<selectedIR.escalation.length-1 ? "1px solid var(--border)" : "none" }}>
+                            <div style={{ padding:"10px 12px", fontSize:12, color:"#60a5fa", fontWeight:500 }}>{e.role}</div>
+                            <div style={{ padding:"10px 12px", fontSize:12, color:"var(--text2)" }}>{e.trigger}</div>
+                            <div style={{ padding:"10px 12px", fontSize:12, color:"#22c55e", fontWeight:500 }}>{e.contact}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:12 }}>
+                    <div style={{ width:56, height:56, borderRadius:14, background:"var(--surface2)", border:"1px solid var(--border)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:24 }}>⚡</div>
+                    <div style={{ fontSize:14, color:"var(--text3)", fontWeight:500 }}>Select an IR playbook to begin</div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* AI CHAT */}
+          {panel === "chat" && (
+            <div style={{ display:"flex", flexDirection:"column", height:"calc(100vh - 120px)", animation:"fadeIn .25s ease" }}>
+              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
+                <div>
+                  <div style={{ fontSize:14, fontWeight:600, color:"var(--text)" }}>AI Chat — SOC L3 Analyst</div>
+                  <div style={{ fontSize:12, color:"var(--text3)", marginTop:2 }}>MITRE ATT&CK · KQL · Splunk · SIGMA · DFIR · Threat Hunting · IR Guidance</div>
+                </div>
+                {!curKey && <div style={{ padding:"6px 12px", background:"rgba(249,115,22,0.1)", border:"1px solid rgba(249,115,22,0.25)", borderRadius:7, fontSize:12, color:"#f97316" }}>⚠ Connect API key to enable</div>}
+              </div>
+              <div className="card" style={{ flex:1, display:"flex", flexDirection:"column", overflow:"hidden" }}>
+                <ChatBubbles messages={chatMsgs} loading={chatLoading} endRef={chatEndRef}/>
+                <div style={{ borderTop:"1px solid var(--border)", paddingTop:12, display:"flex", gap:10 }}>
+                  <textarea className="inp" style={{ flex:1, resize:"none", height:56, fontSize:12, lineHeight:1.6 }}
+                    placeholder="Ask about alert triage, MITRE techniques, generate detection queries, explain TTPs…"
+                    value={chatInput} onChange={e => setChatInput(e.target.value)}
+                    onKeyDown={e => { if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat();}}} />
+                  <button className="btn-primary" onClick={sendChat} disabled={chatLoading||!chatInput.trim()||!curKey} style={{ height:56, padding:"0 20px", fontSize:13 }}>Send ↵</button>
+                </div>
+                <div style={{ fontSize:11, color:"var(--text3)", marginTop:6 }}>Enter to send · Shift+Enter for new line</div>
+              </div>
+            </div>
+          )}
+
+          {/* WRITING ASSISTANT */}
+          {panel === "writing" && (
+            <div style={{ display:"flex", flexDirection:"column", height:"calc(100vh - 120px)", animation:"fadeIn .25s ease" }}>
+              <div style={{ marginBottom:14 }}>
+                <div style={{ fontSize:14, fontWeight:600, color:"var(--text)", marginBottom:2 }}>AI Writing Assistant</div>
+                <div style={{ fontSize:12, color:"var(--text3)" }}>Generate professional SOC documentation — select a task type, provide context, and let AI do the heavy lifting.</div>
+              </div>
+              <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:14, paddingBottom:14, borderBottom:"1px solid var(--border)" }}>
+                {WRITING_TASKS.map(t => (
+                  <button key={t.id} className={`wtask-btn ${wTask===t.id?"active":""}`} onClick={() => setWTask(t.id)}>{t.icon} {t.label}</button>
+                ))}
+              </div>
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:14, marginBottom:14 }}>
+                <div>
+                  <div className="section-label">Context Input</div>
+                  <textarea className="inp" style={{ height:90, resize:"none", fontSize:12, lineHeight:1.6 }}
+                    placeholder={WRITING_TASKS.find(t=>t.id===wTask)?.ph}
+                    value={wContext} onChange={e => setWContext(e.target.value)}/>
+                  <button className="btn-primary" style={{ width:"100%", marginTop:8, justifyContent:"center" }}
+                    onClick={() => { const t=WRITING_TASKS.find(t=>t.id===wTask); if(wContext.trim()) sendWriting(`Task: ${t?.label}\n\nContext:\n${wContext}`); }}
+                    disabled={wLoading||!wContext.trim()||!curKey}>
+                    {wLoading ? "Generating…" : `Generate ${WRITING_TASKS.find(t=>t.id===wTask)?.label} ↵`}
+                  </button>
+                </div>
+                <div style={{ fontSize:12, color:"var(--text3)", lineHeight:1.8 }}>
+                  <div className="section-label">Tips for {WRITING_TASKS.find(t=>t.id===wTask)?.label}</div>
+                  {wTask==="rca" && "Include the complete incident timeline, all affected systems, initial hypothesis for root cause, and contributing factors. AI applies 5-Whys methodology."}
+                  {wTask==="attack_path" && "Describe initial access method, persistence mechanisms, tools observed, lateral movement paths, and the attacker's final objective. AI maps each phase to MITRE ATT&CK."}
+                  {wTask==="escalation" && "Include the alert name, current severity, investigation steps completed, what you've confirmed vs. suspected, and specifically what decision you need from management."}
+                  {wTask==="pir" && "Include the full incident timeline, confirmed root cause, what worked well, gaps identified, and proposed action items. AI structures into a complete PIR with owners and due dates."}
+                  {wTask==="executive" && "Paste your technical investigation notes. AI rewrites them into clear business language focusing on business impact and recommended executive actions."}
+                  {wTask==="news" && "Paste the CVE advisory or news article text. AI writes a concise, actionable threat intelligence briefing covering exposure, recommended actions, and detection guidance."}
+                  {wTask==="incident" && "Provide as much relevant context as possible including alert name, affected assets, observed behavior, current status, and actions taken so far."}
+                </div>
+              </div>
+              <div className="card" style={{ flex:1, display:"flex", flexDirection:"column", overflow:"hidden" }}>
+                <ChatBubbles messages={wMsgs} loading={wLoading} endRef={wEndRef}/>
+                <div style={{ borderTop:"1px solid var(--border)", paddingTop:12, display:"flex", gap:10 }}>
+                  <textarea className="inp" style={{ flex:1, resize:"none", height:48, fontSize:12 }}
+                    placeholder="Or chat directly — rephrase this paragraph, improve tone, add executive context, shorten this summary…"
+                    value={wInput} onChange={e => setWInput(e.target.value)}
+                    onKeyDown={e => { if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendWriting();}}} />
+                  <button className="btn-primary" onClick={() => sendWriting()} style={{ height:48 }}
+                    disabled={wLoading||(!wInput.trim()&&!wContext.trim())||!curKey}>Send ↵</button>
+                </div>
+                {!curKey && <div style={{ fontSize:11, color:"#f97316", marginTop:6 }}>⚠ Connect your API key (top-right) to use AI features</div>}
+              </div>
+            </div>
+          )}
+
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
